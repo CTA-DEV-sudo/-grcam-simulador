@@ -19,3 +19,5 @@ body { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
   .planta-root .sa { grid-template-columns: 108px 1fr; gap: 12px; padding: 10px; }
   .planta-root .sa img { width: 108px; height: 86px; }
 }
+/* engine.css trava a rolagem para o simulador 3D; no painel inicial a página precisa rolar */
+html:not(:has(.planta-simulation)), html:not(:has(.planta-simulation)) body { overflow: auto; height: auto; }
