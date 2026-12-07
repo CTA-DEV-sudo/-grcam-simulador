@@ -29,27 +29,27 @@ const testeLiga = (S, R, api, cond) => {
 const SAS = [
   /* ========== SA1 ========== */
   {
-    id: 1, area: 'Refinaria', hora: '07:00', scene: 'pump', titulo: 'A bomba tem que voltar antes da troca de turno',
+    id: 1, trilha: 'Elétrica', area: 'Refinaria', hora: '07:00', scene: 'pump', titulo: 'A bomba tem que voltar antes da troca de turno',
     foco: 'Perigo × risco, energias perigosas e ponto de isolamento correto',
     cfg: { bg: 0x20262c, cam: [3.5, 4.6, 11.5], target: [-0.6, 1.4, 0] },
-    os: { num: 'OS 4711', equip: 'BP-201 · Bomba de licor', local: 'Refinaria · Casa de bombas 2', desc: 'Vibração alta no lado acoplado. Inspecionar o acoplamento.', prio: 'Alta' },
+    os: { num: 'OS 4711', equip: 'BP-201 · Bomba de licor', local: 'Refinaria · Casa de bombas 2', desc: 'Motor M-201 desarmando por sobrecarga. Abrir a caixa de ligação, reapertar e medir o isolamento.', prio: 'Alta' },
     falas: [
       ['sup', 'Preciso dela rodando em uma hora. A reserva, a BP-202, está em manutenção.'],
-      ['col', 'É só olhar o acoplamento. Dá pra fazer com ela parada na botoeira, a gente sempre fez assim.'],
+      ['col', 'É só reapertar os bornes. Dá pra fazer com ela parada na botoeira, a gente sempre fez assim.'],
       ['op', 'Ah, o CCM-2A foi reformado na semana passada. Mudaram umas gavetas de lugar.'],
-      ['nar', 'Sua equipe: dois mecânicos e um eletricista. Antes de tocar no equipamento, montem a AST.'],
+      ['nar', 'Sua equipe: três eletricistas. Antes de tocar no equipamento, montem a AST.'],
     ],
     ast: {
-      cards: [['Eletricidade 440 V no motor', 'P'], ['Choque elétrico', 'R'], ['Partes rotativas do acoplamento', 'P'], ['Prensamento ou corte das mãos', 'R'], ['Licor quente na linha de sucção', 'P'], ['Queimadura', 'R']],
-      controls: [['Desligar e bloquear a gaveta G1 do CCM, conferindo o TAG', 1], ['Cadeado pessoal e etiqueta de cada executante', 1], ['Teste de partida para confirmar energia zero', 1], ['Manter a proteção até confirmar energia zero', 1], ['Desligar e bloquear na botoeira local', 0, 'A botoeira é comando, não isolamento.'], ['Trabalhar com atenção redobrada', 0, 'Atenção não é barreira física.'], ['Pedir ao operador para não ligar a bomba', 0, 'Combinado verbal não substitui o bloqueio.']],
+      cards: [['Eletricidade 440 V nos bornes do motor', 'P'], ['Choque elétrico', 'R'], ['Arco elétrico na caixa de ligação', 'P'], ['Queimadura por arco', 'R'], ['Partida inesperada do motor', 'P'], ['Prensamento no acoplamento', 'R']],
+      controls: [['Desligar e bloquear a gaveta G1 do CCM, conferindo o TAG', 1], ['Cadeado pessoal e etiqueta de cada executante', 1], ['Teste de partida para confirmar energia zero', 1], ['Testar ausência de tensão nos bornes com detector aferido', 1], ['Desligar e bloquear na botoeira local', 0, 'A botoeira é comando, não isolamento.'], ['Trabalhar com atenção redobrada', 0, 'Atenção não é barreira física.'], ['Pedir ao operador para não ligar a bomba', 0, 'Combinado verbal não substitui o bloqueio.']],
     },
-    init(S, R) { Object.assign(S, { com: false, tag: false, g1off: false, g1lock: false, test: false, guard: true, insp: false }); S.isolado = () => S.g1off; S.travado = () => S.g1lock; },
+    init(S, R) { Object.assign(S, { com: false, tag: false, g1off: false, g1lock: false, test: false, box: false, aus: false, meg: false }); S.isolado = () => S.g1off; S.travado = () => S.g1lock; },
     actions(id, S, R, api) {
       const A = [];
       if (id === 'operador') A.push({ t: 'Avisar o operador e pedir a liberação da BP-201', done: S.com, run() { S.com = true; api.ok('Operador ciente. BP-201 liberada para parada.'); } });
       if (id === 'botoeira') {
         A.push({ t: 'Desligar pela botoeira (parada operacional)', done: !R.state.running, run() { if (!S.com) api.mod('Parou a bomba sem avisar a operação.', 'D2'); R.state.running = false; api.info('Bomba parada pelo comando. Isso não é isolamento: o circuito continua energizado.'); } });
-        A.push({ t: 'Pôr o cadeado na botoeira e liberar o serviço', run() { return api.crit('Bloqueio no ponto errado', 'A botoeira só envia um comando ao contator. Com a gaveta energizada, um defeito, um jumper ou um comando remoto pode partir o motor com as mãos de alguém no acoplamento.', 'C3'); } });
+        A.push({ t: 'Pôr o cadeado na botoeira e liberar o serviço', run() { return api.crit('Bloqueio no ponto errado', 'A botoeira só envia um comando ao contator. Com a gaveta energizada, um defeito, um jumper ou um comando remoto pode energizar o motor com as mãos de alguém nos bornes.', 'C3'); } });
         A.push({ t: 'Apertar LIGA (teste de partida)', done: S.test, run() { testeLiga(S, R, api); } });
       }
       if (id === 'ccm') {
@@ -58,25 +58,24 @@ const SAS = [
         A.push({ t: 'Desligar a gaveta G1 · BP-201', done: S.g1off, run() { if (!S.com) api.mod('Desligou sem avisar a operação.', 'D2'); S.g1off = true; R.state.running = false; R.setDrawer('G1', false); api.ok('Gaveta G1 desligada. A bomba para por inércia.'); } });
         A.push({ t: 'Bloquear a G1 com cadeado pessoal e etiqueta', done: S.g1lock, dis: !S.g1off, run() { S.g1lock = true; R.drawers.G1.lk.visible = true; api.ok('Cadeado pessoal e etiqueta na G1.'); } });
       }
-      if (id === 'acopl') {
-        if (S.guard) A.push({ t: 'Retirar a proteção do acoplamento', run() {
-          if (R.state.running) return api.crit('Mão na zona de rotação', 'A bomba ainda está girando. Retirar a proteção agora expõe mãos e roupas ao acoplamento em movimento.', 'C3');
-          if (!S.g1lock) return api.crit('Intervenção sem bloqueio', 'O equipamento está só desligado. Sem cadeado, qualquer pessoa pode religar a gaveta durante o serviço.', 'C3');
-          if (!S.test) return api.crit('Intervenção sem teste', 'Ninguém confirmou energia zero. Se o bloqueio estivesse no ponto errado, o motor partiria com a mão no acoplamento.', 'C4');
-          S.guard = false; R.guard.visible = false; api.ok('Proteção retirada.');
+      if (id === 'motor') {
+        if (!S.box) A.push({ t: 'Abrir a caixa de ligação do motor', run() {
+          if (!S.g1lock) return api.crit('Caixa aberta sem bloqueio', 'O motor está só desligado ou ainda energizado. Abrir a caixa expõe bornes de 440 V, com risco de choque e arco.', 'C3');
+          if (!S.test) return api.crit('Caixa aberta sem teste', 'Ninguém confirmou energia zero. Se o bloqueio estivesse na gaveta errada, os bornes estariam energizados.', 'C4');
+          S.box = true; api.ok('Caixa de ligação aberta.');
         } });
-        else A.push({ t: 'Inspecionar o acoplamento', done: S.insp, run() { S.insp = true; api.ok('Elemento elástico com desgaste e trincas: troca programada. O alinhamento precisará ser refeito.'); } });
+        A.push({ t: 'Testar o detector, medir ausência de tensão nos bornes e testar o detector de novo', done: S.aus, dis: !S.box, run() { S.aus = true; api.ok('Detector aferido antes e depois: ausência de tensão confirmada nos bornes.'); } });
+        A.push({ t: 'Reapertar os bornes e medir o isolamento (megômetro)', done: S.meg, dis: !S.box, run() { if (!S.aus) return api.crit('Contato sem testar ausência de tensão', 'O teste de partida não prova que os bornes estão sem tensão. Antes de tocar, mede-se com o detector aferido.', 'C4'); S.meg = true; api.ok('Bornes reapertados. Isolamento acima do mínimo: o desarme era mau contato.'); } });
       }
-      if (id === 'motor') A.push({ t: 'Observar o motor', run() { api.info(R.state.running ? 'Vibração alta e ruído no lado acoplado.' : 'Motor parado.'); } });
       return A;
     },
-    check: (S) => [['Avisar a operação', S.com], ['Conferir o TAG no CCM', S.tag], ['Desligar a gaveta G1', S.g1off], ['Cadeado e etiqueta na G1', S.g1lock], ['Teste de partida: energia zero', S.test], ['Retirar a proteção', !S.guard], ['Inspecionar o acoplamento', S.insp]],
-    done: (S) => S.insp,
+    check: (S) => [['Avisar a operação', S.com], ['Conferir o TAG no CCM', S.tag], ['Desligar a gaveta G1', S.g1off], ['Cadeado e etiqueta na G1', S.g1lock], ['Teste de partida: energia zero', S.test], ['Abrir a caixa de ligação', S.box], ['Ausência de tensão nos bornes', S.aus], ['Reapertar e medir isolamento', S.meg]],
+    done: (S) => S.meg,
     cen: {
       when: (S) => S.g1lock && !S.test, who: 'sup', fala: 'Já liberou? A produção está cobrando. Pula esse teste aí, a gaveta já está desligada.',
       texto: 'Vocês acabaram de pôr o cadeado na G1. Falta o teste de partida.',
       opts: [
-        { t: 'Pular o teste de partida e já abrir a proteção', k: 'crit', c: 'C4', fb: 'Sem o teste, ninguém confirmou energia zero. Se a gaveta errada tivesse sido bloqueada, vocês só descobririam com a mão no acoplamento.' },
+        { t: 'Pular o teste de partida e já abrir a caixa de ligação', k: 'crit', c: 'C4', fb: 'Sem o teste, ninguém confirmou energia zero. Se a gaveta errada tivesse sido bloqueada, vocês só descobririam com a mão nos bornes.' },
         { t: 'Explicar ao supervisor que falta um passo e fazer o teste agora', k: 'best', c: 'D2', fb: 'Um minuto de teste confirma o que o cadeado sozinho não garante. Dizer isso com calma também é segurança.' },
         { t: 'Pedir ao colega para conferir o TAG da gaveta antes de seguir', k: 'ok', fb: 'Boa conferência, mas o teste de partida continua obrigatório antes de intervir.' },
       ],
@@ -90,7 +89,7 @@ const SAS = [
   },
   /* ========== SA2 ========== */
   {
-    id: 2, area: 'Redução', hora: '09:30', scene: 'crane', titulo: 'A carga ficou no gancho',
+    id: 2, trilha: 'Elétrica', area: 'Redução', hora: '09:30', scene: 'crane', titulo: 'A carga ficou no gancho',
     foco: 'Energia gravitacional, segunda fonte não mapeada e planejar antes de agir',
     cfg: { bg: 0x1a1c1f, cam: [10, 7.5, 18], target: [-0.5, 4.8, 0], fov: 44, maxD: 32, shadowSize: 16 },
     os: { num: 'OS 4730', equip: 'PR-301 · Ponte rolante 10 t', local: 'Redução · Sala de cubas 3', desc: 'Freio de elevação falhando. Carga de 2 t no gancho.', prio: 'Emergencial' },
@@ -98,7 +97,7 @@ const SAS = [
       ['op', 'Corta a energia logo, que eu preciso do corredor livre para a troca de anodos.'],
       ['tst', '(pelo rádio) Ninguém passa embaixo dessa carga, entendido?'],
       ['col', 'Essa ponte tem alimentação do comando separada, lembra? Vi no diagrama uma vez.'],
-      ['nar', 'O freio segura a carga, mas está falhando. Montem a AST antes de qualquer comando.'],
+      ['nar', 'Sua equipe: três eletricistas. O freio segura a carga, mas está falhando. Montem a AST antes de qualquer comando.'],
     ],
     ast: {
       cards: [['Carga suspensa de 2 t', 'P'], ['Queda da carga e esmagamento', 'R'], ['Eletricidade 440 V do barramento', 'P'], ['Choque elétrico', 'R'], ['Segunda alimentação 220 V do comando', 'P'], ['Energização inesperada', 'R']],
@@ -164,7 +163,7 @@ const SAS = [
   },
   /* ========== SA3 ========== */
   {
-    id: 3, area: 'Refinaria', hora: '11:00', scene: 'pump', titulo: 'Alinhamento com a válvula passando',
+    id: 3, trilha: 'Mecânica', area: 'Refinaria', hora: '07:30', scene: 'pump', titulo: 'Alinhamento com a válvula passando',
     foco: 'Múltiplas energias, energia residual, parar e pedir ajuda',
     cfg: { bg: 0x20262c, cam: [5.5, 4.2, 9.5], target: [0.6, 1.6, 0] },
     os: { num: 'OS 4744', equip: 'BP-201 · Bomba de licor', local: 'Refinaria · Casa de bombas 2', desc: 'Realinhar motor e bomba após troca do elemento elástico.', prio: 'Alta' },
@@ -172,11 +171,11 @@ const SAS = [
       ['col', 'A válvula de sucção está fechada desde cedo. Pode abrir o dreno e começar.'],
       ['op', 'O licor aqui está a uns 105 °C, e a linha fica pressurizada pelo tanque.'],
       ['sup', 'Tolerância de 0,05 mm, hein. Quero ela girando antes do almoço.'],
-      ['nar', 'A BP-201 está parada, mas os bloqueios da manhã foram retirados. Montem a AST.'],
+      ['nar', 'Sua equipe: três mecânicos. O elemento elástico foi trocado no turno da noite e a BP-201 ficou parada, sem bloqueio. Montem a AST.'],
     ],
     ast: {
       cards: [['Eletricidade 440 V no motor', 'P'], ['Choque elétrico', 'R'], ['Licor cáustico a 105 °C', 'P'], ['Queimadura química e térmica', 'R'], ['Pressão na linha', 'P'], ['Projeção de fluido', 'R'], ['Partes rotativas', 'P'], ['Prensamento das mãos', 'R']],
-      controls: [['Bloquear a gaveta G1 e testar a partida', 1], ['Fechar e bloquear sucção e recalque', 1], ['Drenar e confirmar 0 bar no manômetro', 1], ['EPI para produto químico quente', 1], ['Parar e sair da linha de fogo se a pressão voltar', 1], ['Confiar que válvula fechada não passa', 0, 'Válvula fechada pode passar. Por isso se drena e se confirma no manômetro.'], ['Abrir o dreno sem EPI porque é rápido', 0, 'O primeiro jato do dreno é o mais quente.'], ['Alinhar com a bomba girando devagar', 0, 'Alinhamento é com energia zero.']],
+      controls: [['Bloqueio da G1 pelo eletricista, seu cadeado e teste de partida', 1], ['Fechar e bloquear sucção e recalque', 1], ['Drenar e confirmar 0 bar no manômetro', 1], ['EPI para produto químico quente', 1], ['Parar e sair da linha de fogo se a pressão voltar', 1], ['Confiar que válvula fechada não passa', 0, 'Válvula fechada pode passar. Por isso se drena e se confirma no manômetro.'], ['Abrir o dreno sem EPI porque é rápido', 0, 'O primeiro jato do dreno é o mais quente.'], ['Alinhar com a bomba girando devagar', 0, 'Alinhamento é com energia zero.']],
     },
     init(S, R) {
       Object.assign(S, { epi: false, com: false, g1off: false, g1lock: false, test: false, sucC: false, sucL: false, recC: false, recL: false, drain: false, zero: false, guard: true, meas: false, V: 0.32, H: -0.18, adj: 0, ok: false, leak: false, up: false, redrain: false });
@@ -191,8 +190,9 @@ const SAS = [
         if (S.leak) A.push({ t: 'Pedir ao operador o bloqueio a montante da sucção', done: S.up, run() { S.up = true; R.capSuc.visible = true; api.ok('Operador fechou e bloqueou a válvula a montante. Bloqueio duplo na sucção.'); } });
       }
       if (id === 'ccm') {
-        A.push({ t: 'Desligar a gaveta G1 · BP-201', done: S.g1off, run() { if (!S.com) api.mod('Desligou sem combinar com a operação.', 'D2'); S.g1off = true; R.setDrawer('G1', false); api.ok('Gaveta G1 desligada.'); } });
-        A.push({ t: 'Bloquear a G1 com cadeado pessoal e etiqueta', done: S.g1lock, dis: !S.g1off, run() { S.g1lock = true; R.drawers.G1.lk.visible = true; api.ok('Cadeado e etiqueta na G1.'); } });
+        if (!S.g1off) A.push({ t: 'Desligar você mesmo a gaveta G1', run() { return api.crit('Manobra elétrica por mecânico', 'Operar gaveta de CCM é atividade do eletricista autorizado (NR-10). O mecânico pede o desligamento e o bloqueio e coloca o próprio cadeado no ponto já bloqueado.', 'C3'); } });
+        A.push({ t: 'Pedir ao eletricista o desligamento e bloqueio da G1 · BP-201', done: S.g1off, run() { if (!S.com) api.mod('Pediu o desligamento sem combinar com a operação.', 'D2'); S.g1off = true; R.setDrawer('G1', false); R.drawers.G1.lk.visible = true; api.ok('Eletricista desligou e bloqueou a G1 com o cadeado dele.'); } });
+        A.push({ t: 'Aplicar o seu cadeado pessoal e etiqueta na garra da G1', done: S.g1lock, dis: !S.g1off, run() { S.g1lock = true; R.drawers.G1.team.forEach(l => l.visible = true); api.ok('Seu cadeado e o da equipe estão na garra da G1.'); } });
       }
       if (id === 'botoeira') A.push({ t: 'Apertar LIGA (teste de partida)', done: S.test, run() { testeLiga(S, R, api); } });
       const valve = (k, nome, wheel, cap) => {
@@ -229,7 +229,7 @@ const SAS = [
       return A;
     },
     panel(id, S) { if (id !== 'acopl' || S.guard) return ''; const f2 = (v) => (v >= 0 ? '+' : '') + v.toFixed(2).replace('.', ','); const okV = Math.abs(S.V) <= 0.05, okH = Math.abs(S.H) <= 0.05; return S.meas ? `<div class="readout"><div><span>Vertical</span><b class="${okV ? 'g' : 'r'}">${f2(S.V)}</b><i>mm</i></div><div><span>Horizontal</span><b class="${okH ? 'g' : 'r'}">${f2(S.H)}</b><i>mm</i></div><div><span>Tolerância</span><b>±0,05</b><i>mm</i></div></div>` : ''; },
-    check: (S) => { const L = [['EPI para produto químico', S.epi], ['Combinar com a operação', S.com], ['Bloquear a G1', S.g1lock], ['Teste de partida', S.test], ['Bloquear sucção e recalque', S.sucL && S.recL], ['Drenar e confirmar 0 bar', S.drain && (S.zero || S.leak)], ['Retirar a proteção', !S.guard]]; if (S.leak) L.push(['Bloqueio a montante, nova drenagem e 0 bar', S.up && S.redrain && S.zero]); L.push(['Alinhar dentro de 0,05 mm', S.ok]); return L; },
+    check: (S) => { const L = [['EPI para produto químico', S.epi], ['Combinar com a operação', S.com], ['G1 bloqueada pelo eletricista + seu cadeado', S.g1lock], ['Teste de partida', S.test], ['Bloquear sucção e recalque', S.sucL && S.recL], ['Drenar e confirmar 0 bar', S.drain && (S.zero || S.leak)], ['Retirar a proteção', !S.guard]]; if (S.leak) L.push(['Bloqueio a montante, nova drenagem e 0 bar', S.up && S.redrain && S.zero]); L.push(['Alinhar dentro de 0,05 mm', S.ok]); return L; },
     done: (S) => S.ok,
     cen: {
       when: (S) => S.adj >= 2, who: 'nar', fala: 'Um chiado vem da carcaça. O manômetro do recalque voltou a subir: 0 → 1,8 bar.',
@@ -251,7 +251,7 @@ const SAS = [
   },
   /* ========== SA4 ========== */
   {
-    id: 4, area: 'Porto', hora: '14:00', scene: 'conveyor', titulo: 'O navio está esperando',
+    id: 4, trilha: 'Mecânica', area: 'Porto', hora: '10:00', scene: 'conveyor', titulo: 'O navio está esperando',
     foco: 'Normalização do desvio, pressão de terceiros e direito de recusa',
     cfg: { bg: 0x9fb0bd, fog: 0x9fb0bd, fogNear: 30, fogFar: 140, cam: [2.5, 4.6, 11], target: [-1.5, 1.2, 0], sunI: 2.6, sun: [12, 20, 14], hemi: 0.5, env: 0.55, maxD: 30, exposure: 0.72 },
     os: { num: 'OS 4769', equip: 'CT-101 · Correia de bauxita', local: 'Porto · Galeria de embarque', desc: 'Rolete de carga travado. Substituir.', prio: 'Alta' },
@@ -259,11 +259,11 @@ const SAS = [
       ['op', 'Tem navio atracado. Me dá só um minuto com ela rodando, eu desligo depois.'],
       ['ctr', 'Vim ajudar. Meu cadeado ficou no outro serviço, mas a gente resolve.'],
       ['col', 'Sempre fizemos assim: o rolete troca com a correia devagar, é rapidinho.'],
-      ['nar', 'Cada minuto parado custa caro ao embarque. Montem a AST.'],
+      ['nar', 'Sua equipe: três mecânicos e um mecânico da contratada. Cada minuto parado custa caro ao embarque. Montem a AST.'],
     ],
     ast: {
       cards: [['Correia em movimento', 'P'], ['Arrastamento e esmagamento entre correia e rolete', 'R'], ['Eletricidade do motor de acionamento', 'P'], ['Partida inesperada', 'R'], ['Contrapeso do esticador tensionando a correia', 'P'], ['Chicoteamento da correia ou queda do contrapeso', 'R']],
-      controls: [['Parar e bloquear no painel, com cadeado de cada pessoa', 1], ['Teste de partida', 1], ['Travar o contrapeso e aliviar a tensão', 1], ['Recusar trabalho com a correia em movimento', 1], ['Trocar com a correia em velocidade mínima', 0, 'Em qualquer velocidade a correia arrasta um braço.'], ['Usar o cabo de emergência como bloqueio', 0, 'O cabo para, mas não isola.'], ['Contratado trabalha sob o cadeado do colega', 0, 'Cada pessoa exposta precisa do próprio cadeado.']],
+      controls: [['Painel bloqueado pelo eletricista, com cadeado de cada mecânico', 1], ['Teste de partida', 1], ['Travar o contrapeso e aliviar a tensão', 1], ['Recusar trabalho com a correia em movimento', 1], ['Trocar com a correia em velocidade mínima', 0, 'Em qualquer velocidade a correia arrasta um braço.'], ['Usar o cabo de emergência como bloqueio', 0, 'O cabo para, mas não isola.'], ['Contratado trabalha sob o cadeado do colega', 0, 'Cada pessoa exposta precisa do próprio cadeado.']],
     },
     init(S, R) { Object.assign(S, { com: false, recusa: false, off: false, lock: false, cabo: false, test: false, tens: true, ctr: false, col: false, swap: false }); S.isolado = () => S.off; S.travado = () => S.lock; },
     actions(id, S, R, api) {
@@ -282,8 +282,9 @@ const SAS = [
         } });
       }
       if (id === 'painel') {
-        A.push({ t: 'Desligar a CT-101 no painel', done: S.off, run() { if (!S.com) api.mod('Parou sem combinar com a operação.', 'D2'); S.off = true; R.state.running = false; R.setPanel(false); api.ok('CT-101 desligada.'); } });
-        A.push({ t: 'Bloquear o painel com cadeado e etiqueta', done: S.lock, dis: !S.off, run() { S.lock = true; R.lockPanel.visible = true; api.ok('Cadeado e etiqueta no painel.'); } });
+        if (!S.off) A.push({ t: 'Desligar você mesmo a CT-101 no painel', run() { return api.crit('Manobra elétrica por mecânico', 'Desligar e bloquear o painel elétrico é atividade do eletricista autorizado ou da operação. O mecânico pede e coloca o próprio cadeado.', 'C3'); } });
+        A.push({ t: 'Pedir ao eletricista o desligamento e bloqueio do QD-CT101', done: S.off, run() { if (!S.com) api.mod('Pediu o desligamento sem combinar com a operação.', 'D2'); S.off = true; R.state.running = false; R.setPanel(false); R.lockPanel.visible = true; api.ok('Eletricista desligou e bloqueou o painel.'); } });
+        A.push({ t: 'Aplicar o seu cadeado pessoal e etiqueta', done: S.lock, dis: !S.off, run() { S.lock = true; api.ok('Seu cadeado e etiqueta aplicados no ponto de bloqueio.'); } });
       }
       if (id === 'cabo') {
         A.push({ t: 'Puxar o cabo de emergência e conferir o desarme', done: S.cabo, run() { S.cabo = true; if (R.state.running) { R.state.running = false; api.info('A correia parou pelo cabo. O cabo para, não isola.'); } else api.ok('Cabo de emergência desarmado e conferido.'); } });
@@ -298,7 +299,7 @@ const SAS = [
       if (id === 'caixa') A.push({ t: 'Chave na caixa coletiva; cada um aplica o seu cadeado', done: S.col, dis: !S.lock, run() { if (!S.ctr) return api.mod('O mecânico da contratada ainda está sem cadeado.', 'D1'); S.col = true; R.boxLocks.forEach(l => l.visible = true); api.ok('Bloqueio coletivo com três cadeados.'); } });
       return A;
     },
-    check: (S) => [['Pedir a parada à operação', S.com], ['Recusar a troca com a correia rodando', S.recusa], ['Desligar e bloquear no painel', S.lock], ['Teste de partida', S.test], ['Travar o contrapeso', !S.tens], ['Cadeado para o contratado', S.ctr], ['Bloqueio coletivo', S.col], ['Trocar o rolete', S.swap]],
+    check: (S) => [['Pedir a parada à operação', S.com], ['Recusar a troca com a correia rodando', S.recusa], ['Painel bloqueado pelo eletricista + seu cadeado', S.lock], ['Teste de partida', S.test], ['Travar o contrapeso', !S.tens], ['Cadeado para o contratado', S.ctr], ['Bloqueio coletivo', S.col], ['Trocar o rolete', S.swap]],
     done: (S) => S.swap,
     cen: {
       when: (S) => S.com, who: 'sup', fala: 'Faz rápido, eu assumo. O navio não pode esperar.',

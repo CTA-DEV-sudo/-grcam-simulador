@@ -40,3 +40,8 @@ main{display:grid;grid-template-columns:minmax(420px,520px) 1fr;min-height:calc(
 .empty{color:var(--mu2);font-size:14.5px}
 .note{color:var(--mu2);font-size:13px;margin-top:14px}
 @media (max-width:980px){main{grid-template-columns:1fr}.list{border-right:0;border-bottom:1px solid var(--line);padding:20px 16px}.map{padding:16px}.top{padding:14px 16px;flex-wrap:wrap}.res{padding:18px 16px}.sa{grid-template-columns:104px 1fr}.sa img{width:104px;height:72px}.grp input{width:140px}.res table{font-size:13px}}
+
+.trh{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.trh:first-child{margin-top:0}
+.trh b{font:600 13px var(--m);letter-spacing:.12em;text-transform:uppercase}
+.trh span{font:500 12px var(--m);color:var(--mu)}

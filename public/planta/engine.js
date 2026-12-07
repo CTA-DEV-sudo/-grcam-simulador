@@ -43,7 +43,7 @@
   }
   function hud() {
     $('#hud').innerHTML = `<div class="hb"><small><a href="/">← Planta</a></small><b>${esc(SA.area)}</b></div>
-      <div class="hb"><small>Turno A</small><b>${SA.hora}</b></div>
+      <div class="hb"><small>Trilha ${esc(SA.trilha)}</small><b>${SA.hora}</b></div>
       <div class="hb"><small>${esc(grupo)}</small><b>${G.score} pts</b></div>`;
     $('#hud a').onclick = (event) => { event.preventDefault(); location.assign('/'); };
   }
@@ -197,11 +197,11 @@
     $('#dgo').onclick = () => {
       save({ grupo, sa: SA.id, score: G.score, crit: `${crOk}/${crN}`, fails: Object.keys(G.fails).filter(k => G.fails[k]), data: new Date().toISOString() });
       G.mom = 5; render();
-      const nx = SAS[SA.id];
+      const nx = SAS.find(x => x.trilha === SA.trilha && x.id > SA.id);
       modal(`<div class="pn"><div class="ph"><div><div class="eyebrow">Momento 6 · Ponte para a bancada</div><h2>O que repetir no laboratório</h2></div></div>
         <div class="pb"><div class="banc"><svg viewBox="0 0 46 46"><rect x="3" y="12" width="40" height="26" fill="none" stroke="#e0a43a" stroke-width="2"/><path d="M3 20h40M14 12V6h18v6" stroke="#e0a43a" stroke-width="2" fill="none"/><circle cx="14" cy="29" r="3" fill="#e0a43a"/><circle cx="32" cy="29" r="3" fill="#e0a43a"/></svg><div>${esc(D.bancada)}</div></div>
         <p class="ctx" style="margin-top:16px">Resultado salvo neste navegador: ${G.score} pontos, ${crOk}/${crN} critérios críticos.</p></div>
-        <div class="pf"><a class="btn" href="/" style="text-decoration:none">Mapa da planta</a>${nx ? `<a class="btn p" href="sa?sa=${nx.id}" style="text-decoration:none">SA${nx.id} · ${esc(nx.area)} →</a>` : ''}</div></div>`, true);
+        <div class="pf"><a class="btn" href="/" style="text-decoration:none">Mapa da planta</a>${nx ? `<a class="btn p" href="sa?sa=${nx.id}" style="text-decoration:none">SA${nx.id} · ${esc(nx.area)} →</a>` : `<a class="btn p" href="/" style="text-decoration:none">Trilha ${esc(SA.trilha.toLowerCase())} concluída</a>`}</div></div>`, true);
     };
   }
 
@@ -217,7 +217,7 @@
   $('#home').onclick = () => ctx.home();
   $('#zoom-out').onclick = () => ctx.zoom(1.22);
   $('#zoom-in').onclick = () => ctx.zoom(0.82);
-  $('#eyebrow').textContent = `SA${SA.id} · ${SA.area} · ${SA.hora}`;
+  $('#eyebrow').textContent = `Trilha ${SA.trilha} · SA${SA.id} · ${SA.area}`;
   $('#title').textContent = SA.titulo; $('#foco').textContent = SA.foco;
   hud(); render(); ctx.resize();
 })();;
