@@ -8,6 +8,10 @@
   const MOM = ['Contexto', 'AST', 'Execução', 'Cenário', 'Debrief', 'Bancada'];
   const G = { mom: 0, score: 100, log: [], fails: {}, t0: Date.now(), ast: null, cen: null, sel: null, fala: 0 };
   const S = {};
+  const TKEY = grupo + '|' + SA.id;
+  const tent = () => { try { return (JSON.parse(localStorage.getItem('rc2_tent') || '{}')[TKEY]) || 0; } catch (e) { return 0; } };
+  const setTent = (n) => { try { const m = JSON.parse(localStorage.getItem('rc2_tent') || '{}'); m[TKEY] = n; localStorage.setItem('rc2_tent', JSON.stringify(m)); } catch (e) { } };
+  const MAXT = 2;
   document.title = `SA${SA.id} · ${SA.titulo}`;
 
   /* ---------- cena ---------- */
@@ -113,7 +117,7 @@
     const draw = (checked) => {
       modal(`<div class="pn w"><div class="ph"><div><div class="eyebrow">Momento 2 · Planejamento</div><h2>Análise de segurança da tarefa</h2></div><div class="eyebrow" style="color:var(--mu)">${esc(SA.os.num)} · ${esc(SA.os.equip)}</div></div>
         <div class="pb"><div class="ast">
-          <div><h3>1 · Perigo ou risco?</h3><p class="legend">Perigo é a fonte de dano. Risco é o que pode acontecer com a pessoa exposta a ele.</p><div class="cards">
+          <div><h3>1 · Perigo ou risco?</h3><p class="legend">Perigo é a fonte com potencial de causar lesão. Risco é a chance e a gravidade do dano, e o nível de risco depende dos controles.</p><div class="cards">
           ${A.cards.map(([t, k], i) => `<div class="card ${checked ? (pick[i] === k ? 'right' : 'wrong') : ''}"><div>${esc(t)}${checked && pick[i] !== k ? `<small>É ${k === 'P' ? 'perigo' : 'risco'}.</small>` : ''}</div><div class="seg"><button data-c="${i}" data-k="P" class="${pick[i] === 'P' ? 'on' : ''}" ${checked ? 'disabled' : ''}>Perigo</button><button data-c="${i}" data-k="R" class="${pick[i] === 'R' ? 'on' : ''}" ${checked ? 'disabled' : ''}>Risco</button></div></div>`).join('')}
           </div></div>
           <div><h3>2 · Controles críticos</h3><p class="legend">Marquem só o que é barreira de verdade para esta tarefa.</p>
@@ -149,6 +153,7 @@
         ${chosen == null ? `<div class="tbar"><i id="tb" style="width:${left / 60 * 100}%"></i></div>` : ''}
         <div class="pb"><div class="cen-who">${avatar(C.who)}<div><div class="eyebrow" style="color:var(--mu)">${esc(PESSOAS[C.who].nome)}</div><p>${esc(C.fala)}</p></div></div>
         <p class="ctx">${esc(C.texto)}</p>
+        <p class="ctx" style="color:var(--amb)">Antes de decidir: o que pode dar errado? Qual é a exposição? Os controles estão presentes e efetivos?</p>
         ${C.opts.map((o, i) => `<button class="opt ${chosen == null ? '' : i === chosen ? lab[o.k] : o.k === 'best' ? 'best' : ''}" data-i="${i}" ${chosen != null ? 'disabled' : ''}><b>${String.fromCharCode(65 + i)}</b>${esc(o.t)}</button>`).join('')}
         ${chosen != null ? `<div class="fb ${C.opts[chosen].k === 'best' ? 'best' : C.opts[chosen].k === 'ok' ? '' : 'bad'}">${esc(C.opts[chosen].fb)}</div>` : ''}
         </div>${chosen != null ? '<div class="pf"><button class="btn p" id="cgo">Continuar a tarefa</button></div>' : ''}</div>`);
@@ -195,12 +200,13 @@
       </div></div>
       <div class="pf"><button class="btn p" id="dgo">Ponte para a bancada →</button></div></div>`, true);
     $('#dgo').onclick = () => {
-      save({ grupo, sa: SA.id, score: G.score, crit: `${crOk}/${crN}`, fails: Object.keys(G.fails).filter(k => G.fails[k]), data: new Date().toISOString() });
+      setTent(tent() + 1);
+      save({ grupo, sa: SA.id, tentativa: tent(), score: G.score, crit: `${crOk}/${crN}`, fails: Object.keys(G.fails).filter(k => G.fails[k]), data: new Date().toISOString() });
       G.mom = 5; render();
       const nx = SAS.find(x => x.trilha === SA.trilha && x.id > SA.id);
       modal(`<div class="pn"><div class="ph"><div><div class="eyebrow">Momento 6 · Ponte para a bancada</div><h2>O que repetir no laboratório</h2></div></div>
         <div class="pb"><div class="banc"><svg viewBox="0 0 46 46"><rect x="3" y="12" width="40" height="26" fill="none" stroke="#e0a43a" stroke-width="2"/><path d="M3 20h40M14 12V6h18v6" stroke="#e0a43a" stroke-width="2" fill="none"/><circle cx="14" cy="29" r="3" fill="#e0a43a"/><circle cx="32" cy="29" r="3" fill="#e0a43a"/></svg><div>${esc(D.bancada)}</div></div>
-        <p class="ctx" style="margin-top:16px">Resultado salvo neste navegador: ${G.score} pontos, ${crOk}/${crN} critérios críticos.</p></div>
+        <p class="ctx" style="margin-top:16px">Resultado salvo neste navegador: ${G.score} pontos, ${crOk}/${crN} critérios críticos. Tentativa ${tent()} de ${MAXT}.</p></div>
         <div class="pf"><a class="btn" href="/" style="text-decoration:none">Mapa da planta</a>${nx ? `<a class="btn p" href="sa?sa=${nx.id}" style="text-decoration:none">SA${nx.id} · ${esc(nx.area)} →</a>` : `<a class="btn p" href="/" style="text-decoration:none">Trilha ${esc(SA.trilha.toLowerCase())} concluída</a>`}</div></div>`, true);
     };
   }
@@ -217,7 +223,13 @@
   $('#home').onclick = () => ctx.home();
   $('#zoom-out').onclick = () => ctx.zoom(1.22);
   $('#zoom-in').onclick = () => ctx.zoom(0.82);
-  $('#eyebrow').textContent = `Trilha ${SA.trilha} · SA${SA.id} · ${SA.area}`;
+  $('#eyebrow').textContent = `Trilha ${SA.trilha} · SA${SA.id} · ${SA.area} · Tentativa ${Math.min(tent() + 1, MAXT)} de ${MAXT}`;
   $('#title').textContent = SA.titulo; $('#foco').textContent = SA.foco;
   hud(); render(); ctx.resize();
+  if (tent() >= MAXT) {
+    modal(`<div class="pn"><div class="ph"><div><div class="eyebrow">Limite de tentativas</div><h2>${esc(grupo)} já fez ${MAXT} tentativas nesta situação</h2></div></div>
+      <div class="pb"><p style="font-size:17px;margin:0">Pela carga horária do curso, cada participante tem no máximo ${MAXT} tentativas por situação no simulado. Use o debriefing e a bancada para fechar as dúvidas.</p></div>
+      <div class="pf"><a class="btn" href="/" style="text-decoration:none">Mapa da planta</a><button class="btn p" id="tlib">Instrutor: liberar mais uma tentativa</button></div></div>`);
+    $('#tlib').onclick = () => { setTent(MAXT - 1); close(); $('#eyebrow').textContent = `Trilha ${SA.trilha} · SA${SA.id} · ${SA.area} · Tentativa extra liberada`; };
+  }
 })();;
