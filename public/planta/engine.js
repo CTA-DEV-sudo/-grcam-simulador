@@ -229,7 +229,7 @@
   if (tent() >= MAXT) {
     modal(`<div class="pn"><div class="ph"><div><div class="eyebrow">Limite de tentativas</div><h2>${esc(grupo)} já fez ${MAXT} tentativas nesta situação</h2></div></div>
       <div class="pb"><p style="font-size:17px;margin:0">Pela carga horária do curso, cada participante tem no máximo ${MAXT} tentativas por situação no simulado. Use o debriefing e a bancada para fechar as dúvidas.</p></div>
-      <div class="pf"><a class="btn" href="/" style="text-decoration:none">Mapa da planta</a><button class="btn p" id="tlib">Instrutor: liberar mais uma tentativa</button></div></div>`);
+      <div class="pf"><a class="btn" href="/" style="text-decoration:none;color:var(--tx)">Mapa da planta</a><button class="btn p" id="tlib">Instrutor: liberar mais uma tentativa</button></div></div>`);
     $('#tlib').onclick = () => { setTent(MAXT - 1); close(); $('#eyebrow').textContent = `Trilha ${SA.trilha} · SA${SA.id} · ${SA.area} · Tentativa extra liberada`; };
   }
 })();;
