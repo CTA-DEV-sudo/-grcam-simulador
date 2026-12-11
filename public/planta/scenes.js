@@ -420,7 +420,7 @@ const SCN = (() => {
     // válvula de sucção
     const vsuc = gateValve(ctx, 4.25, 1.17, 0, 'x', 'up'); R.wheelSuc = vsuc.userData.wheel;
     R.parts.vsuc = ctx.hit(vsuc, 'vsuc'); R.anchors.vsuc = [4.25, 1.6, 0]; R.names.vsuc = 'V-201 · Válvula de sucção';
-    const capS = new T.Group(); capS.add(cyl(0.34, 0.34, 0.2, MAT.paint(0xa83a16, { wear: 0.3, seed: 85 }), 32)); const lS = padlock(); lS.position.set(0.42, -0.05, 0.08); capS.add(lS);
+    const capS = new T.Group(); capS.add(cyl(0.34, 0.34, 0.2, MAT.paint(0xc41e24, { wear: 0.25, seed: 85 }), 32)); const lS = padlock(); lS.position.set(0.42, -0.05, 0.08); capS.add(lS);
     capS.position.set(4.25, 2.22, 0); capS.visible = false; scene.add(capS); R.capSuc = capS;
     // recalque
     const disc = new T.Group();
@@ -432,7 +432,7 @@ const SCN = (() => {
     scene.add(disc);
     const vrec = gateValve(ctx, 1.28, 2.95, 0, 'y', 'z'); R.wheelRec = vrec.userData.wheel;
     R.parts.vrec = ctx.hit(vrec, 'vrec'); R.anchors.vrec = [1.28, 2.95, 0.6]; R.names.vrec = 'V-202 · Válvula de recalque';
-    const capR = new T.Group(); capR.add(cylZ(0.34, 0.2, MAT.paint(0xa83a16, { wear: 0.3, seed: 85 }), 32)); const lR = padlock(); lR.position.set(0.4, -0.08, 0.1); capR.add(lR);
+    const capR = new T.Group(); capR.add(cylZ(0.34, 0.2, MAT.paint(0xc41e24, { wear: 0.25, seed: 85 }), 32)); const lR = padlock(); lR.position.set(0.4, -0.08, 0.1); capR.add(lR);
     capR.position.set(1.28, 2.95, 1.05); capR.visible = false; scene.add(capR); R.capRec = capR;
     // manômetro
     const man = new T.Group();
@@ -468,7 +468,14 @@ const SCN = (() => {
       R.drawers[k] = { on, lg, lr, h, lk, team: [] };
     });
     [-1, 1].forEach(i => { for (let j = 0; j < 3; j++) ccm.add(at(rbox(0.9, 0.52, 0.04, MAT.paint(0xbfc1bc, { wear: 0.15, seed: 97 + j }), 0.01), cx + i * 1.02, 1.68 - j * 0.6, cz + 0.36)); });
-    R.drawers.G1.team = [0x2f6db5, 0x6b4fa8].map((c, i) => { const l = padlock(c, false); l.position.set(cx + 0.14 - i * 0.12, 0.88, cz + 0.45); l.visible = false; scene.add(l); return l; });
+    R.drawers.G1.team = ['yellow', 'red'].map((c, i) => { const l = padlock(c, false); l.position.set(cx + 0.14 - i * 0.12, 0.88, cz + 0.45); l.visible = false; scene.add(l); return l; });
+    { // garra multiplicadora (hasp): une o cadeado pessoal e os da equipe na mesma gaveta
+      const hasp = new T.Group(), hs = MAT.steel();
+      hasp.add(at(rbox(0.36, 0.014, 0.008, hs, 0.003), 0.0, 0.1, -0.012));
+      hasp.add(at(rbox(0.014, 0.1, 0.008, hs, 0.003), 0.17, 0.15, -0.012));
+      hasp.add(at(rbox(0.05, 0.03, 0.016, MAT.flat(0xc41e24, { rough: 0.6 }), 0.008), -0.19, 0.1, -0.012));
+      R.drawers.G1.team[0].add(hasp);
+    }
     R.parts.ccm = ctx.hit(ccm, 'ccm'); R.anchors.ccm = [cx, 1.4, cz + 0.4]; R.names.ccm = 'CCM-2A · Centro de controle de motores';
     // cabo CCM-motor (eletrocalha)
     const tray = MAT.galv(); scene.add(at(box(0.3, 0.06, 5.2, tray), cx + 1.6, 2.6, cz + 0.6 + 1.9));
@@ -602,10 +609,10 @@ const SCN = (() => {
     const lkA = padlock(); lkA.position.set(ax + 0.18, 1.55, az + 0.34); lkA.visible = false; scene.add(lkA); R.lockAux = lkA;
     // caixa de bloqueio coletivo
     const cx = new T.Group(); const bxp = [7.6, 1.6, 1.4];
-    cx.add(at(cabinet(0.6, 0.7, 0.25, 0xb3261e, 0.3, 133), ...bxp));
-    cx.add(at(plate(['BLOQUEIO', 'COLETIVO'], 0.45, 0.16, { bg: '#f1efe8', fg: '#b3261e' }), bxp[0], bxp[1] + 0.15, bxp[2] + 0.13));
+    cx.add(at(cabinet(0.6, 0.7, 0.25, 0xc41e24, 0.3, 133), ...bxp));
+    cx.add(at(plate(['CAIXA DE TRAVAMENTO', 'TRAVAR É SEGURANÇA'], 0.5, 0.16, { bg: '#c41e24', fg: '#ffffff', size: 36 }), bxp[0], bxp[1] + 0.15, bxp[2] + 0.13));
     R.parts.caixa = ctx.hit(cx, 'caixa'); R.anchors.caixa = [bxp[0], bxp[1], bxp[2] + 0.15]; R.names.caixa = 'Caixa de bloqueio coletivo';
-    R.boxLocks = [0xd9531e, 0x2f6db5, 0x6b4fa8].map((c, i) => { const l = padlock(c, false); l.position.set(bxp[0] - 0.15 + i * 0.15, bxp[1] - 0.22, bxp[2] + 0.16); l.visible = false; scene.add(l); return l; });
+    R.boxLocks = ['red', 'yellow', 'red'].map((c, i) => { const l = padlock(c, false); l.position.set(bxp[0] - 0.15 + i * 0.15, bxp[1] - 0.22, bxp[2] + 0.16); l.visible = false; scene.add(l); return l; });
     // operador com controle
     const op = person({ suit: 0x2b3a55, pose: 'hold', skin: 0xb07c5c, vest: 0xc6e22a, earmuff: true }); op.position.set(4.8, 0, 2.6); op.rotation.y = -0.6;
     const pend = rbox(0.12, 0.26, 0.08, MAT.paint(0xd2a024, { wear: 0.3 }), 0.02); pend.position.set(0, -0.1, 0.05); pend.rotation.x = 1.0; op.userData.hands[1].add(pend);
@@ -706,10 +713,10 @@ const SCN = (() => {
     const lkP = padlock(); lkP.position.set(px + 0.5, 1.05, pz + 0.36); lkP.visible = false; scene.add(lkP); R.lockPanel = lkP;
     // caixa coletiva
     const cxx = new T.Group(); const cp = [-9.2, 1.2, pz + 0.05];
-    cxx.add(at(cabinet(0.5, 0.6, 0.22, 0xb3261e, 0.3, 155), ...cp));
-    cxx.add(at(plate(['BLOQUEIO', 'COLETIVO'], 0.4, 0.14, { bg: '#f1efe8', fg: '#b3261e' }), cp[0], cp[1] + 0.13, cp[2] + 0.115));
+    cxx.add(at(cabinet(0.5, 0.6, 0.22, 0xc41e24, 0.3, 155), ...cp));
+    cxx.add(at(plate(['CAIXA DE TRAVAMENTO', 'TRAVAR É SEGURANÇA'], 0.44, 0.14, { bg: '#c41e24', fg: '#ffffff', size: 36 }), cp[0], cp[1] + 0.13, cp[2] + 0.115));
     R.parts.caixa = ctx.hit(cxx, 'caixa'); R.anchors.caixa = [cp[0], cp[1], cp[2] + 0.12]; R.names.caixa = 'Caixa de bloqueio coletivo';
-    R.boxLocks = [0xd9531e, 0x2f6db5, 0x1f8a43].map((c, i) => { const l = padlock(c, i === 2); l.position.set(cp[0] - 0.13 + i * 0.13, cp[1] - 0.2, cp[2] + 0.13); l.visible = false; scene.add(l); return l; });
+    R.boxLocks = ['red', 'yellow', 'red'].map((c, i) => { const l = padlock(c, i === 2); l.position.set(cp[0] - 0.13 + i * 0.13, cp[1] - 0.2, cp[2] + 0.13); l.visible = false; scene.add(l); return l; });
     // pessoas
     const op = person({ suit: 0x2b3a55, vest: 0xff6a13, earmuff: true }); op.position.set(3.2, 0, 3.0); op.rotation.y = -0.7;
     R.parts.operador = ctx.hit(op, 'operador'); R.anchors.operador = [3.2, 1.4, 3.0]; R.names.operador = 'Operador da área';

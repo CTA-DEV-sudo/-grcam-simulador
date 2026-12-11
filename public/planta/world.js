@@ -202,11 +202,49 @@ const W = (() => {
     return std({ map: t, roughness: 0.5, metalness: 0.1 });
   }
   function plate(lines, pw, ph, o = {}) { const h = o.h || 160, w = o.w || Math.min(1024, Math.max(128, Math.round(h * pw / ph))); return mesh(new T.PlaneGeometry(pw, ph), textPlate(lines, Object.assign({}, o, { w, h })), { cast: false }); }
-  function padlock(color = 0xd9531e, tag = true) {
-    const g = new T.Group();
-    g.add(rbox(0.11, 0.1, 0.05, MAT.flat(color, { rough: 0.35, metal: 0.2 }), 0.012));
-    const sh = torus(0.034, 0.008, MAT.steel(), Math.PI); sh.position.y = 0.05; g.add(sh);
-    if (tag) { const t = mesh(new T.PlaneGeometry(0.075, 0.13), textPlate(['PERIGO', 'NÃO OPERE'], { bg: '#b3261e', fg: '#ffffff', w: 192, h: 330, size: 46 }), { cast: true }); t.position.set(0.07, -0.08, 0.03); t.rotation.z = -0.12; g.add(t); }
+  /* cadeado de segurança no padrão ALUMAR (vermelho ou amarelo), com etiqueta de PERIGO no corpo
+     e, opcionalmente, a etiqueta amarela pendurada na haste */
+  const LOCK_COL = { red: 0xc41e24, yellow: 0xf2b705 };
+  const linHex = (h) => new T.Color(h).convertSRGBToLinear().getHex();
+  function canvasMat(w, h, draw, o = {}) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h);
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = ANISO;
+    return std({ map: t, roughness: o.rough ?? 0.55, metalness: 0, side: o.side ?? T.FrontSide });
+  }
+  let _lockLabel = null, _lockTag = null;
+  function lockLabel() {
+    return _lockLabel || (_lockLabel = canvasMat(160, 150, (g, w, h) => {
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#c41e24'; g.fillRect(0, 0, w, 46);
+      g.fillStyle = '#ffffff'; g.font = '700 34px "DejaVu Sans", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PERIGO', w / 2, 25);
+      g.fillStyle = '#111111'; g.font = '700 19px "DejaVu Sans", Arial, sans-serif';
+      ['EQUIPAMENTO', 'BLOQUEADO', 'NÃO REMOVER'].forEach((t, i) => g.fillText(t, w / 2, 72 + i * 26));
+    }, { rough: 0.4 }));
+  }
+  function lockTag() {
+    return _lockTag || (_lockTag = canvasMat(200, 340, (g, w, h) => {
+      g.fillStyle = '#f5d10a'; g.beginPath(); g.moveTo(26, 0); g.lineTo(w - 26, 0); g.lineTo(w, 26); g.lineTo(w, h); g.lineTo(0, h); g.lineTo(0, 26); g.closePath(); g.fill();
+      g.fillStyle = '#1b1b1b'; g.beginPath(); g.arc(w / 2, 22, 9, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#c41e24'; g.beginPath(); g.ellipse(w / 2, 72, 78, 26, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#111'; g.lineWidth = 3; g.stroke();
+      g.fillStyle = '#ffffff'; g.font = '700 30px "DejaVu Sans", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PERIGO', w / 2, 73);
+      g.fillStyle = '#c41e24'; g.font = '700 19px "DejaVu Sans", Arial, sans-serif';
+      ['NÃO USE, MOVA OU', 'OPERE ENQUANTO', 'ESTA ETIQUETA', 'ESTIVER COLOCADA'].forEach((t, i) => g.fillText(t, w / 2, 122 + i * 24));
+      g.fillStyle = '#111111'; g.font = '600 15px "DejaVu Sans", Arial, sans-serif';
+      ['NOME: ____________', 'ÁREA: ____________', 'RAMAL EMERG.: 1199'].forEach((t, i) => g.fillText(t, w / 2, 240 + i * 26));
+      g.fillStyle = '#1b3f8f'; g.font = '700 16px "DejaVu Sans", Arial, sans-serif'; g.fillText('ALUMAR', w / 2, h - 16);
+    }, { rough: 0.7, side: T.DoubleSide }));
+  }
+  function padlock(color = 'red', tag = true) {
+    const key = typeof color === 'string' ? color : (color === LOCK_COL.yellow ? 'yellow' : 'red');
+    const g = new T.Group(); g.name = 'cadeado-' + key;
+    const body = MAT.flat(linHex(LOCK_COL[key]), { rough: 0.42, metal: 0 }); body.envMapIntensity = 0.5;
+    g.add(rbox(0.07, 0.088, 0.042, body, 0.01));
+    const lb = mesh(new T.PlaneGeometry(0.058, 0.054), lockLabel(), { cast: false }); lb.position.set(0, 0.008, 0.0215); g.add(lb);
+    const kw = rbox(0.016, 0.01, 0.004, MAT.flat(0x2a2a2a, { rough: 0.5, metal: 0.6 }), 0.002); kw.position.set(0, -0.032, 0.022); g.add(kw);
+    const st = MAT.steel(); [-0.021, 0.021].forEach(x => { const leg = cyl(0.0055, 0.0055, 0.064, st, 12); leg.position.set(x, 0.074, 0); g.add(leg); });
+    const arc = torus(0.021, 0.0055, st, Math.PI); arc.position.y = 0.106; g.add(arc);
+    if (tag) { const t = mesh(new T.PlaneGeometry(0.07, 0.119), lockTag(), { cast: true }); t.position.set(0.05, 0.02, 0.012); t.rotation.set(0, -0.25, -0.18); g.add(t); }
     return g;
   }
   /* ---------- trabalhador ---------- */
