@@ -185,3 +185,13 @@ h3:first-child{margin-top:0}
   #hud{gap:5px}
   .hb{padding:6px 8px}
 }
+
+#loading{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:var(--bg);transition:opacity .4s}
+#loading.off{opacity:0;pointer-events:none}
+#loading .ld-in{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+#loading .ld-sp{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--amb);animation:ldspin 1s linear infinite}
+#loading .ld-t{font-size:18px;font-weight:600}
+#loading .ld-s{color:var(--mu);font-size:14px}
+#loading .ld-back{margin-top:10px;color:var(--amb);font:500 13px var(--m);text-decoration:none}
+#loading.err .ld-sp{display:none}
+@keyframes ldspin{to{transform:rotate(360deg)}}

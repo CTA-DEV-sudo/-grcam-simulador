@@ -1,16 +1,30 @@
 
-<div class="top">
-  <div><div class="eyebrow">Ambiente simulado · Situações de aprendizagem</div><h1>Gestão de Riscos Críticos em Atividades de Manutenção</h1></div>
-  <div class="grp"><label for="g">Grupo</label><input id="g" value="Grupo 1" maxlength="24"></div>
-</div>
-<main>
-  <section class="list">
-    <div class="eyebrow" style="color:var(--mu)">Turno A · grupos separados por área</div>
-    <p class="lead">Dia 1: imagem interativa, comum a todos. Dia 2: eletricistas seguem a trilha elétrica e mecânicos a trilha mecânica, com 4 h no simulador de manhã e 4 h na bancada do laboratório à tarde. Cada grupo tem até 2 tentativas por situação.</p>
-    <div id="cards"></div>
-  </section>
+<header class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-top">
+    <img class="logo" src="/planta/senai-branco.png" alt="SENAI">
+    <div class="grp"><label for="g">Grupo</label><input id="g" value="Grupo 1" maxlength="24"></div>
+  </div>
+  <div class="hero-in">
+    <div class="eyebrow">Planta virtual · Situações de aprendizagem</div>
+    <h1>Gestão de <span>Riscos Críticos</span><br>em Atividades de Manutenção</h1>
+    <p class="lead">Escolha o grupo, entre na sua trilha e decida como numa parada real: perigo, exposição e controles antes de cada passo.</p>
+    <ol class="how">
+      <li><b>1</b><span>Informe o grupo</span></li>
+      <li><b>2</b><span>Escolha a trilha</span></li>
+      <li><b>3</b><span>Siga os 6 momentos</span></li>
+      <li><b>4</b><span>Leve para a bancada</span></li>
+    </ol>
+  </div>
+</header>
+<main class="home">
+  <section id="d1"></section>
+  <div class="tracks">
+    <section class="track ele" id="trE"></section>
+    <section class="track mec" id="trM"></section>
+  </div>
   <section class="map">
-    <div class="cap"><span>Planta esquemática · fora de escala</span><span>Equipamentos e TAGs fictícios</span></div>
+    <div class="sec-h"><div><div class="eyebrow">Mapa</div><h2>Onde cada situação acontece</h2></div><div class="cap">Planta esquemática · fora de escala · equipamentos e TAGs fictícios</div></div>
     <svg viewBox="0 0 1000 680" role="img" aria-label="Planta esquemática com Porto, Refinaria e Redução">
       <defs>
         <pattern id="gr" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#1a2027" stroke-width="1"/></pattern>
@@ -60,5 +74,5 @@
 <section class="res">
   <div class="hd"><h3>Resultados neste navegador</h3><div class="actions"><button id="clr-g1">Zerar Grupo 1</button><button id="clr">Limpar todos</button></div></div>
   <div id="tbl"></div>
-  <p class="note">Os resultados ficam salvos só neste navegador (notebook do instrutor). Eventos de FSI e equipamentos são genéricos nesta versão.</p>
+  <p class="note">Os resultados ficam salvos só neste navegador (notebook do instrutor). Cada grupo tem até 2 tentativas por situação. Eventos de FSI e equipamentos são genéricos nesta versão.</p>
 </section>

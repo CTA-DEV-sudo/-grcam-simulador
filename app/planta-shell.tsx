@@ -28,6 +28,7 @@ export function PlantaShell({ markup, simulation = false }: PlantaShellProps) {
     if (!root) return
 
     root.innerHTML = markup
+    document.documentElement.classList.toggle('planta-home', !simulation)
     const scripts = simulation ? simulationScripts : dashboardScripts
     const loadOnce = new Set([
       '/planta/vendor/three.min.js',
@@ -75,12 +76,26 @@ export function PlantaShell({ markup, simulation = false }: PlantaShellProps) {
         }
       } catch (error) {
         if (!cancelled) console.error(error)
+        const ld = document.getElementById('loading')
+        if (!cancelled && ld) {
+          ld.classList.add('err')
+          const t = ld.querySelector('.ld-t'); if (t) t.textContent = 'Não foi possível carregar a cena 3D.'
+          const s2 = ld.querySelector('.ld-s'); if (s2) s2.textContent = 'Atualize a página (F5). Se continuar, verifique a conexão com a internet.'
+        }
       }
     }
 
+    const slow = simulation ? window.setTimeout(() => {
+      const ld = document.getElementById('loading')
+      if (ld && !ld.classList.contains('off')) {
+        const s2 = ld.querySelector('.ld-s')
+        if (s2) s2.textContent = 'Está demorando mais que o normal. Atualize a página (F5); em notebooks mais simples, feche outras abas e programas.'
+      }
+    }, 20000) : 0
     void initialize()
     return () => {
       cancelled = true
+      if (slow) window.clearTimeout(slow)
       root.replaceChildren()
     }
   }, [markup, simulation])

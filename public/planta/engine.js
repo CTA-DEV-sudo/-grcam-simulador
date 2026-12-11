@@ -226,6 +226,7 @@
   $('#eyebrow').textContent = `Trilha ${SA.trilha} · SA${SA.id} · ${SA.area} · Tentativa ${Math.min(tent() + 1, MAXT)} de ${MAXT}`;
   $('#title').textContent = SA.titulo; $('#foco').textContent = SA.foco;
   hud(); render(); ctx.resize();
+  { const ld = $('#loading'); if (ld) { ld.classList.add('off'); setTimeout(() => ld.remove(), 500); } }
   if (tent() >= MAXT) {
     modal(`<div class="pn"><div class="ph"><div><div class="eyebrow">Limite de tentativas</div><h2>${esc(grupo)} já fez ${MAXT} tentativas nesta situação</h2></div></div>
       <div class="pb"><p style="font-size:17px;margin:0">Pela carga horária do curso, cada participante tem no máximo ${MAXT} tentativas por situação no simulado. Use o debriefing e a bancada para fechar as dúvidas.</p></div>
