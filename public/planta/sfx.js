@@ -55,6 +55,8 @@
     unlock() { ac(); },
     // acerto: dois toques ascendentes, curtos e limpos
     ok() { tone({ f: 784, dur: 0.12, vol: 0.18 }); tone({ f: 1175, dur: 0.22, vol: 0.18, at: 0.1 }); },
+    // abertura: subida com brilho, ao entrar na planta
+    start() { noise({ dur: 0.9, f: 900, ft: 'bandpass', q: 0.6, vol: 0.18, decay: 1.2 }); tone({ f: 110, f2: 440, glide: 0.8, dur: 0.9, vol: 0.16, type: 'sawtooth', lp: 1500, att: 0.05 }); [523, 784, 1047].forEach((f, i) => tone({ f, dur: 0.5, vol: 0.13, at: 0.75 + i * 0.1, type: 'triangle' })); },
     // clique de interface (botões do jogo)
     ui() { tone({ f: 880, f2: 1320, glide: 0.06, dur: 0.08, vol: 0.12, type: 'triangle' }); },
     // aviso neutro

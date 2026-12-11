@@ -72,7 +72,7 @@
       body.scrollTop = body.scrollHeight;
       const last = G.fala >= SA.falas.length - 1;
       foot.innerHTML = last ? `<button class="btn p" id="go">Montar a AST →</button>` : `<button class="btn p" id="go">Próxima fala</button>`;
-      $('#go').onclick = () => { if (last) openAST(); else { G.fala++; render(); } };
+      $('#go').onclick = () => { if (last) openAST(); else { G.fala++; render(); if (window.SFX) setTimeout(() => SFX.talk(), 120); } };
       return;
     }
     if (G.mom === 1) { body.innerHTML = `<p class="foco">O grupo está montando a AST no painel central.</p>`; foot.innerHTML = ''; return; }
@@ -238,7 +238,13 @@
   $('#eyebrow').textContent = `Trilha ${SA.trilha} · SA${SA.id} · ${SA.area} · Tentativa ${Math.min(tent() + 1, MAXT)} de ${MAXT}`;
   $('#title').textContent = SA.titulo; $('#foco').textContent = SA.foco;
   hud(); render(); ctx.resize();
-  { const ld = $('#loading'); if (ld) { ld.classList.add('off'); setTimeout(() => ld.remove(), 500); } }
+  { const ld = $('#loading');
+    if (ld) {
+      ld.classList.add('ready'); const t = ld.querySelector('.ld-t'), s2 = ld.querySelector('.ld-s');
+      if (t) t.textContent = 'SA' + SA.id + ' · ' + SA.area; if (s2) s2.textContent = SA.titulo;
+      const go = $('#ldgo'); const start = () => { if (window.SFX) { SFX.unlock(); SFX.start(); SFX.ambient(); } ld.classList.add('off'); setTimeout(() => ld.remove(), 500); };
+      if (go) { go.onclick = start; setTimeout(() => go.focus(), 50); } else start();
+    } }
   if (tent() >= MAXT) {
     modal(`<div class="pn"><div class="ph"><div><div class="eyebrow">Limite de tentativas</div><h2>${esc(grupo)} já fez ${MAXT} tentativas nesta situação</h2></div></div>
       <div class="pb"><p style="font-size:17px;margin:0">Pela carga horária do curso, cada participante tem no máximo ${MAXT} tentativas por situação no simulado. Use o debriefing e a bancada para fechar as dúvidas.</p></div>

@@ -1,30 +1,24 @@
 
-<header class="hero">
-  <div class="hero-bg" aria-hidden="true"></div>
-  <div class="hero-top">
+<div id="splash" class="splash" hidden>
+  <div class="sp-bg" aria-hidden="true"></div>
+  <div class="sp-in">
     <img class="logo" src="/planta/senai-branco.png" alt="SENAI">
-    <div class="grp"><label for="g">Grupo</label><input id="g" value="Grupo 1" maxlength="24"></div>
-  </div>
-  <div class="hero-in">
     <div class="eyebrow">Planta virtual · Situações de aprendizagem</div>
     <h1>Gestão de <span>Riscos Críticos</span><br>em Atividades de Manutenção</h1>
-    <p class="lead">Escolha o grupo, entre na sua trilha e decida como numa parada real: perigo, exposição e controles antes de cada passo.</p>
-    <ol class="how">
-      <li><b>1</b><span>Informe o grupo</span></li>
-      <li><b>2</b><span>Escolha a trilha</span></li>
-      <li><b>3</b><span>Siga os 6 momentos</span></li>
-      <li><b>4</b><span>Leve para a bancada</span></li>
-    </ol>
+    <button class="gbtn" id="enter">▶&nbsp; Entrar na planta</button>
+    <p class="sp-note">Ligue o som: a planta tem alarmes e avisos sonoros.</p>
+  </div>
+</div>
+<header class="topbar">
+  <img class="logo" src="/planta/senai-branco.png" alt="SENAI">
+  <div class="tt"><div class="eyebrow">Planta virtual</div><b>Gestão de Riscos Críticos em Atividades de Manutenção</b></div>
+  <div class="tb-r">
+    <div class="grp"><label for="g">Grupo</label><input id="g" value="Grupo 1" maxlength="24"></div>
+    <button class="hud-btn" id="snd" aria-pressed="true">Som: ligado</button>
   </div>
 </header>
-<main class="home">
-  <section id="d1"></section>
-  <div class="tracks">
-    <section class="track ele" id="trE"></section>
-    <section class="track mec" id="trM"></section>
-  </div>
-  <section class="map">
-    <div class="sec-h"><div><div class="eyebrow">Mapa</div><h2>Onde cada situação acontece</h2></div><div class="cap">Vista aérea ilustrativa · fora de escala · equipamentos e TAGs fictícios</div></div>
+<main class="mapview">
+  <div class="mapbox">
     <svg viewBox="0 0 1000 680" role="img" aria-label="Vista aérea ilustrativa do complexo: porto, refinaria e redução">
 <defs>
 <filter id="tx" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0" result="a"/><feComposite in="a" in2="SourceGraphic" operator="in" result="b"/><feBlend in="SourceGraphic" in2="b" mode="multiply"/></filter>
@@ -509,10 +503,17 @@
 <g transform="translate(950 50)"><circle r="20" fill="rgba(12,15,19,.75)" stroke="rgba(255,255,255,.35)"/><path d="M0 -15 L6 4 L0 0 L-6 4Z" fill="#e0a43a"/><text y="15" text-anchor="middle" class="nt">N</text></g>
 <g transform="translate(830 655)"><rect x="-6" y="-12" width="150" height="22" rx="6" fill="rgba(12,15,19,.7)"/><path d="M0 0 H120" stroke="#fff" stroke-width="2"/><path d="M0 -4V4M60 -4V4M120 -4V4" stroke="#fff" stroke-width="2"/><text x="128" y="4" class="nt">500 m</text></g>
 <g id="mk"></g></svg>
-  </section>
+    <div class="legend">
+      <span><i style="background:#53b07f"></i>Dia 1 · comum</span>
+      <span><i style="background:#f2b233"></i>Trilha elétrica</span>
+      <span><i style="background:#5fb3d9"></i>Trilha mecânica</span>
+    </div>
+    <div class="hint">Toque em um ponto do mapa para entrar na área</div>
+    <div id="pop" class="pop" hidden></div>
+  </div>
 </main>
 <section class="res">
   <div class="hd"><h3>Resultados neste navegador</h3><div class="actions"><button id="clr-g1">Zerar Grupo 1</button><button id="clr">Limpar todos</button></div></div>
   <div id="tbl"></div>
-  <p class="note">Os resultados ficam salvos só neste navegador (notebook do instrutor). Cada grupo tem até 2 tentativas por situação. Eventos de FSI e equipamentos são genéricos nesta versão.</p>
+  <p class="note">Vista aérea ilustrativa, fora de escala; equipamentos e TAGs fictícios. Os resultados ficam salvos só neste navegador (notebook do instrutor). Cada grupo tem até 2 tentativas por situação.</p>
 </section>

@@ -7,7 +7,7 @@ type PlantaShellProps = {
   simulation?: boolean
 }
 
-const dashboardScripts = ['/planta/sa-data.js', '/planta/dashboard.js']
+const dashboardScripts = ['/planta/sa-data.js', '/planta/sfx.js', '/planta/dashboard.js']
 const simulationScripts = [
   '/planta/vendor/three.min.js',
   '/planta/vendor/OrbitControls.js',
@@ -88,7 +88,7 @@ export function PlantaShell({ markup, simulation = false }: PlantaShellProps) {
 
     const slow = simulation ? window.setTimeout(() => {
       const ld = document.getElementById('loading')
-      if (ld && !ld.classList.contains('off')) {
+      if (ld && !ld.classList.contains('off') && !ld.classList.contains('ready')) {
         const s2 = ld.querySelector('.ld-s')
         if (s2) s2.textContent = 'Está demorando mais que o normal. Atualize a página (F5); em notebooks mais simples, feche outras abas e programas.'
       }
