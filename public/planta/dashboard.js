@@ -1,7 +1,7 @@
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const st={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const g=document.getElementById('g'); g.value=st.get('rc2_grupo','Grupo 1'); g.oninput=()=>{st.set('rc2_grupo',g.value.trim()||'Grupo 1');draw()};
-const pos={0:[655,112],1:[628,168],2:[150,112],3:[700,205],4:[600,545]};
+const pos={0:[655,112],1:[628,168],2:[150,112],3:[700,205],4:[600,440]};
 const TC={'Elétrica':'#f2b233','Mecânica':'#5fb3d9','Dia 1':'#53b07f'};
 const LAB={'Elétrica':'Lab de Comandos Elétricos','Mecânica':'Lab de Alinhamento'};
 const D1={id:0,trilha:'Dia 1',area:'Refinaria',hora:'~20 min',titulo:'Imagem interativa: que energia está aqui?',foco:'Clique nos pontos da casa de bombas e diga qual energia, qual perigo e qual controle. Atividade em grupo, comum às duas trilhas.',href:'/planta/energias.html',img:'/planta/area-bp201.jpg'};
