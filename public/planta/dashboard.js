@@ -1,14 +1,14 @@
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const st={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const g=document.getElementById('g'); g.value=st.get('rc2_grupo','Grupo 1'); g.oninput=()=>{st.set('rc2_grupo',g.value.trim()||'Grupo 1');draw()};
-const pos={0:[586,212],1:[482,268],2:[880,425],3:[512,315],4:[210,462]};
+const pos={0:[655,112],1:[628,168],2:[150,112],3:[700,205],4:[600,545]};
 const TC={'Elétrica':'#f2b233','Mecânica':'#5fb3d9','Dia 1':'#53b07f'};
 const LAB={'Elétrica':'Lab de Comandos Elétricos','Mecânica':'Lab de Alinhamento'};
 const D1={id:0,trilha:'Dia 1',area:'Refinaria',hora:'~20 min',titulo:'Imagem interativa: que energia está aqui?',foco:'Clique nos pontos da casa de bombas e diga qual energia, qual perigo e qual controle. Atividade em grupo, comum às duas trilhas.',href:'/planta/energias.html',img:'/planta/area-bp201.jpg'};
 function results(){try{return JSON.parse(st.get('rc2_results','[]'))}catch(e){return[]}}
 const SFXok=()=>window.SFX;
 function items(){return [D1].concat(SAS.map(s=>Object.assign({},s,{href:'/sa?sa='+s.id,img:'/planta/thumb-sa'+s.id+'.jpg'})))}
-function pin(s){const [x,y]=pos[s.id];const c=TC[s.trilha];const left=s.id===1||s.id===2;const lw=158,lx=left?-22-lw:22;const lab=s.id===0?'DIA 1':'SA'+s.id;const sub=s.id===0?'Imagem interativa':esc(s.os.equip.split(' · ')[0]);
+function pin(s){const [x,y]=pos[s.id];const c=TC[s.trilha];const left=s.id===1||s.id===0;const lw=158,lx=left?-22-lw:22;const lab=s.id===0?'DIA 1':'SA'+s.id;const sub=s.id===0?'Imagem interativa':esc(s.os.equip.split(' · ')[0]);
   return `<g class="mk" data-sa="${s.id}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${lab}: ${esc(s.titulo)}"><ellipse class="sd" cx="0" cy="2" rx="9" ry="3.5"/><circle class="r" r="12" style="stroke:${c}"/><g class="pin"><path d="M0 2 C-3 -6 -15 -12 -15 -24 A15 15 0 1 1 15 -24 C15 -12 3 -6 0 2Z" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="0" cy="-24" r="9.5" fill="#101418"/><text text-anchor="middle" y="-19.5" class="n" fill="${c}">${s.id===0?'1':s.id}</text></g><g class="tg" transform="translate(${lx} -40)"><rect width="${lw}" height="34" rx="8"/><text x="10" y="14" class="t1">${s.id===0?'DIA 1 · COMUM':lab+' · '+s.trilha.toUpperCase()}</text><text x="10" y="28" class="t2">${sub}</text></g></g>`}
 function openPop(id){
   const s=items().find(i=>i.id===+id); if(!s) return; const R=results(), grp=g.value.trim()||'Grupo 1';
