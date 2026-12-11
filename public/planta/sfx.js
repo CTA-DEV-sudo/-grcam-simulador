@@ -10,7 +10,7 @@
   function ac() {
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-      ctx = new C(); master = ctx.createGain(); master.gain.value = 0.8;
+      ctx = new C(); master = ctx.createGain(); master.gain.value = 1.5;
       const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
     }
     if (ctx.state === 'suspended') ctx.resume();
@@ -55,6 +55,8 @@
     unlock() { ac(); },
     // acerto: dois toques ascendentes, curtos e limpos
     ok() { tone({ f: 784, dur: 0.12, vol: 0.18 }); tone({ f: 1175, dur: 0.22, vol: 0.18, at: 0.1 }); },
+    // clique de interface (botões do jogo)
+    ui() { tone({ f: 880, f2: 1320, glide: 0.06, dur: 0.08, vol: 0.12, type: 'triangle' }); },
     // aviso neutro
     info() { tone({ f: 660, dur: 0.1, vol: 0.12, type: 'triangle' }); },
     // erro: buzzer grave duplo
@@ -93,7 +95,7 @@
       const c = ac(); if (!c || !on || amb) return;
       const prof = SFX.profile || 'refinaria', nodes = [], timers = [];
       const bus = c.createGain(); bus.gain.value = 0; bus.connect(master);
-      bus.gain.linearRampToValueAtTime(1, c.currentTime + 2.5);
+      bus.gain.linearRampToValueAtTime(1.8, c.currentTime + 2.5);
       const loopNoise = (sec, color) => {
         const len = c.sampleRate * sec, buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0);
         let l = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; l = color === 'brown' ? (l + 0.02 * w) / 1.02 : w; ch[i] = color === 'brown' ? l * 3.5 : w; }

@@ -20,6 +20,7 @@
   const R = SCN[SA.scene](ctx);
   SA.init(S, R);
   if (window.SFX) SFX.profile = SA.id === 4 ? 'correia' : SA.id === 2 ? 'reducao' : 'refinaria';
+  document.addEventListener('click', (e) => { const b = e.target.closest('.btn, .opt, .tb, .card button, .seg button'); if (b && !b.disabled && window.SFX) SFX.ui(); }, true);
   window.__sa = { G, S, R, ctx, SA };
   const tags = {};
   Object.keys(R.parts).forEach(id => {

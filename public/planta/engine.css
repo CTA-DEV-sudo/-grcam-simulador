@@ -195,3 +195,63 @@ h3:first-child{margin-top:0}
 #loading .ld-back{margin-top:10px;color:var(--amb);font:500 13px var(--m);text-decoration:none}
 #loading.err .ld-sp{display:none}
 @keyframes ldspin{to{transform:rotate(360deg)}}
+
+/* ===================== Botões estilo jogo ===================== */
+@keyframes gpulse{0%,100%{box-shadow:0 5px 0 #9a5a08,0 8px 18px rgba(230,150,30,.25),0 0 0 0 rgba(255,190,70,.45)}50%{box-shadow:0 5px 0 #9a5a08,0 8px 18px rgba(230,150,30,.25),0 0 0 7px rgba(255,190,70,0)}}
+@keyframes gshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes gpop{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+
+/* botão principal: amarelo-ouro com profundidade, brilho e pulso */
+.btn{position:relative;overflow:hidden;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,#323a44,#20262d);box-shadow:0 5px 0 #0b0e11,0 8px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);font-weight:800;letter-spacing:.02em;transition:transform .12s,box-shadow .12s,filter .12s}
+.btn::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0));pointer-events:none;border-radius:12px 12px 0 0}
+.btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 7px 0 #0b0e11,0 12px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12)}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #0b0e11,0 3px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)}
+.btn.p{color:#2a1700;border:1px solid #ffd27a;background:linear-gradient(180deg,#ffd665 0%,#f5b232 55%,#e8951c 100%);text-shadow:0 1px 0 rgba(255,240,200,.6);box-shadow:0 5px 0 #9a5a08,0 8px 18px rgba(230,150,30,.25);animation:gpulse 2.2s ease-in-out infinite}
+.btn.p:hover:not(:disabled){background:linear-gradient(180deg,#ffe082 0%,#f8bd45 55%,#ee9f25 100%);box-shadow:0 7px 0 #9a5a08,0 12px 26px rgba(240,160,40,.38);animation:none}
+.btn.p:active:not(:disabled){box-shadow:0 1px 0 #9a5a08,0 3px 8px rgba(240,160,40,.25)}
+.btn:disabled{opacity:.4;filter:grayscale(.7);animation:none;box-shadow:0 3px 0 #0b0e11}
+.pn.crit .btn.p{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35);border-color:#ff8a7a;background:linear-gradient(180deg,#ff6b5b 0%,#e13d2d 55%,#b8261a 100%);box-shadow:0 5px 0 #6e140c,0 8px 20px rgba(225,61,45,.35);animation:none}
+.pn.crit .btn.p:active{box-shadow:0 1px 0 #6e140c}
+.pn.crit{animation:gshake .45s ease-in-out 1}
+
+/* ações da cena: cartões com ícone, profundidade e brilho ao passar */
+.acts{gap:9px}
+.act{position:relative;padding:12px 14px 12px 50px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,#2b323b,#1c2229);box-shadow:0 4px 0 #0a0d10,inset 0 1px 0 rgba(255,255,255,.07);font-weight:600;transition:transform .12s,box-shadow .12s,border-color .12s,background .12s}
+.act::before{content:"▶";position:absolute;left:12px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#2a1700;background:radial-gradient(circle at 35% 30%,#ffe39a,#f2a92b 60%,#c97c12);box-shadow:0 2px 0 #8a5208,0 0 10px rgba(242,169,43,.35)}
+.act:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(255,196,80,.7);background:linear-gradient(180deg,#333b45,#222931);box-shadow:0 6px 0 #0a0d10,0 0 0 1px rgba(255,196,80,.35),0 8px 22px rgba(242,169,43,.18)}
+.act:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #0a0d10}
+.act.done{color:#bff0d2;border-color:rgba(83,176,127,.5);background:linear-gradient(180deg,#1f3a2c,#162a20);box-shadow:0 3px 0 #0a1a12;opacity:.85;animation:gpop .35s ease-out}
+.act.done::before{content:"✓";font-size:14px;font-weight:900;color:#06200f;background:radial-gradient(circle at 35% 30%,#b8f5cf,#53b07f 60%,#2d7a52);box-shadow:0 2px 0 #1d5238,0 0 10px rgba(83,176,127,.45)}
+.act:disabled:not(.done){filter:grayscale(.8);box-shadow:0 2px 0 #0a0d10}
+.act:disabled:not(.done)::before{content:"■";font-size:9px;background:#555c64;box-shadow:none;color:#22272c}
+.act.sm{padding:9px 10px 9px 38px}
+.act.sm::before{width:20px;height:20px;margin-top:-10px;left:9px;font-size:9px}
+
+/* opções da mudança de cenário: cartões grandes com moeda de letra */
+.opt{display:flex;align-items:center;gap:14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,#2b323b,#1c2229);box-shadow:0 5px 0 #0a0d10,inset 0 1px 0 rgba(255,255,255,.07);margin-bottom:12px;font-weight:600;transition:transform .12s,box-shadow .12s,border-color .12s}
+.opt b{flex:0 0 auto;width:36px;height:36px;margin:0;border-radius:50%;display:grid;place-items:center;font:800 16px var(--f);color:#2a1700;background:radial-gradient(circle at 35% 30%,#ffe39a,#f2a92b 60%,#c97c12);box-shadow:0 3px 0 #8a5208,0 0 12px rgba(242,169,43,.35)}
+.opt:hover:not(:disabled){transform:translateY(-3px) scale(1.01);border-color:rgba(255,196,80,.75);box-shadow:0 8px 0 #0a0d10,0 0 0 1px rgba(255,196,80,.35),0 12px 28px rgba(242,169,43,.2)}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #0a0d10}
+.opt.best{border-color:#53b07f;background:linear-gradient(180deg,#24503a,#173527);box-shadow:0 5px 0 #0c2418,0 0 24px rgba(83,176,127,.35);animation:gpop .4s ease-out}
+.opt.best b{background:radial-gradient(circle at 35% 30%,#c4ffdc,#53b07f 60%,#2d7a52);box-shadow:0 3px 0 #1d5238}
+.opt.bad{border-color:#e2574b;background:linear-gradient(180deg,#4a2320,#311816);box-shadow:0 5px 0 #200b09,0 0 24px rgba(226,87,75,.35);animation:gshake .45s ease-in-out}
+.opt.bad b{background:radial-gradient(circle at 35% 30%,#ffb3aa,#e2574b 60%,#a3291f);box-shadow:0 3px 0 #6e140c;color:#fff}
+.opt.okk{border-color:#5aa0d8;box-shadow:0 5px 0 #0a1520,0 0 20px rgba(90,160,216,.3)}
+.opt:disabled{cursor:default}
+
+/* barra de ferramentas: botões de HUD */
+.tb{border-radius:11px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(48,56,66,.95),rgba(22,27,33,.95));box-shadow:0 4px 0 rgba(0,0,0,.65),0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);font-weight:700;color:#e9edf1;transition:transform .12s,box-shadow .12s,border-color .12s}
+.tb:hover{transform:translateY(-2px);border-color:rgba(255,196,80,.65);box-shadow:0 6px 0 rgba(0,0,0,.65),0 0 16px rgba(242,169,43,.25)}
+.tb:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.65)}
+.tb[aria-pressed="true"]{color:#2a1700;border-color:#ffd27a;background:linear-gradient(180deg,#ffd665,#e8951c);box-shadow:0 4px 0 #9a5a08,0 0 14px rgba(242,169,43,.35)}
+.tb-help,.tb.tb-help{transform:none!important;box-shadow:none;background:rgba(12,15,19,.7);font-weight:500;color:#c0c6cc}
+
+/* cronômetro da decisão: barra mais viva */
+.tbar{height:6px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.08)}
+.tbar i{background:linear-gradient(90deg,#e2574b,#f2a92b 40%,#53b07f);box-shadow:0 0 10px rgba(242,169,43,.6)}
+.seg{border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 3px 0 #0a0d10}
+.seg button{transition:background .12s,color .12s}
+.seg button:hover:not(.on){background:rgba(255,196,80,.12);color:#f3d08a}
+.seg button.on{background:linear-gradient(180deg,#ffd665,#e8951c);color:#2a1700}
+.card{border-radius:12px;background:linear-gradient(180deg,#262c34,#1b2026);box-shadow:0 3px 0 #0a0d10}
+.card.right{box-shadow:0 3px 0 #0c2418,0 0 16px rgba(83,176,127,.25)} .card.wrong{box-shadow:0 3px 0 #200b09,0 0 16px rgba(226,87,75,.25)}

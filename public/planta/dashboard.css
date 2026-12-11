@@ -79,3 +79,11 @@ a{color:inherit;text-decoration:none}
 
 @media (max-width:1180px){.tracks{grid-template-columns:1fr}}
 @media (max-width:760px){.planta-root section.res{margin:16px}.hero{padding:18px 18px 28px}.hero h1{font-size:30px}.hero .lead{font-size:16px}.home{padding:20px 16px}.res{margin:16px}.day1{grid-template-columns:1fr}.day1 img{width:100%;height:160px}.sa{grid-template-columns:120px 1fr}.th img{width:120px;height:90px}.trh{flex-direction:column;align-items:flex-start}.hero-top{flex-wrap:wrap}.grp input{width:130px}}
+
+/* botões estilo jogo */
+.home .sa .go,.day1 .go{display:inline-block;padding:9px 16px;border-radius:11px;color:#2a1700!important;font:800 13px var(--f);letter-spacing:.03em;background:linear-gradient(180deg,#ffd665,#f5b232 55%,#e8951c);border:1px solid #ffd27a;box-shadow:0 4px 0 #9a5a08,0 6px 14px rgba(230,150,30,.25);transition:transform .12s,box-shadow .12s}
+.home .sa:hover .go,.day1:hover .go{transform:translateY(-2px);box-shadow:0 6px 0 #9a5a08,0 10px 22px rgba(240,160,40,.38)}
+.home .sa:active .go,.day1:active .go{transform:translateY(3px);box-shadow:0 1px 0 #9a5a08}
+.res button{border-radius:9px;background:linear-gradient(180deg,#2e353e,#1e242b);box-shadow:0 3px 0 #0a0d10;font-weight:700;transition:transform .12s,box-shadow .12s}
+.res button:hover{transform:translateY(-1px)}
+.res button:active{transform:translateY(2px);box-shadow:0 1px 0 #0a0d10}
