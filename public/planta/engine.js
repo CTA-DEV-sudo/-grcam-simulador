@@ -62,7 +62,8 @@
   /* ---------- render da barra lateral ---------- */
   function render() {
     $('#steps').innerHTML = MOM.map((m, i) => `<div class="${i === G.mom ? 'on' : i < G.mom ? 'past' : ''}">${m}</div>`).join('');
-    const body = $('#body'), foot = $('#foot');
+    const body = $('#body'), foot = $('#foot'); const bodyTop = body.scrollTop, bodyMom = body.dataset.mom; body.dataset.mom = G.mom;
+    requestAnimationFrame(() => { if (G.mom !== 0 && String(bodyMom) === String(G.mom)) body.scrollTop = bodyTop; });
     Object.values(tags).forEach(L => L.hidden = G.mom !== 2);
     if (G.mom === 0) {
       const os = SA.os;
@@ -111,7 +112,14 @@
   }
 
   /* ---------- modal ---------- */
-  function modal(html, full) { const m = $('#modal'); m.innerHTML = html; m.classList.add('on'); m.classList.toggle('full', !!full); }
+  function modal(html, full) {
+    const m = $('#modal'), key = (html.match(/<h2>([\s\S]*?)<\/h2>/) || [])[1] || '';
+    // ao redesenhar o mesmo painel (ex.: marcar um item da AST), mantém a rolagem onde estava
+    const same = m.classList.contains('on') && m.dataset.k === key;
+    const keep = same ? [m.scrollTop, ...[...m.querySelectorAll('.pb, .pn, .cards, .deb')].map(x => x.scrollTop)] : null;
+    m.innerHTML = html; m.dataset.k = key; m.classList.add('on'); m.classList.toggle('full', !!full);
+    if (keep) { m.scrollTop = keep[0]; [...m.querySelectorAll('.pb, .pn, .cards, .deb')].forEach((x, i) => { if (keep[i + 1] != null) x.scrollTop = keep[i + 1]; }); }
+  }
   function close() { const m = $('#modal'); m.classList.remove('on', 'full'); m.innerHTML = ''; clearInterval(G.tmr); }
   function showCrit(title, text) {
     modal(`<div class="pn crit"><div class="ph"><div><div class="eyebrow">Evento crítico · −20 pts</div><h2>${esc(title)}</h2></div></div>
@@ -221,8 +229,10 @@
     };
   }
 
-  $('#tools').innerHTML = `<button class="tb" id="home" aria-label="Restaurar vista inicial" title="Restaurar vista inicial">Vista inicial</button><button class="tb" id="camera-mode" aria-pressed="false" title="Arraste para mover a câmera sem girar a cena">Mover câmera</button><div class="zoom-controls" aria-label="Controles de zoom"><button class="tb tb-icon" id="zoom-out" aria-label="Afastar a câmera" title="Afastar">−</button><button class="tb tb-icon" id="zoom-in" aria-label="Aproximar a câmera" title="Aproximar">+</button></div><button class="tb" id="som" aria-pressed="true" title="Ligar ou desligar os sons">Som: ligado</button><span class="tb tb-help">Setas movem a vista · arraste para girar · botão direito move · roda para zoom</span>`;
+  $('#tools').innerHTML = `<button class="tb" id="home" aria-label="Restaurar vista inicial" title="Restaurar vista inicial">Vista inicial</button><button class="tb" id="camera-mode" aria-pressed="false" title="Arraste para mover a câmera sem girar a cena">Mover câmera</button><div class="zoom-controls" aria-label="Controles de zoom"><button class="tb tb-icon" id="zoom-out" aria-label="Afastar a câmera" title="Afastar">−</button><button class="tb tb-icon" id="zoom-in" aria-label="Aproximar a câmera" title="Aproximar">+</button></div><button class="tb" id="gfx" title="Qualidade dos gráficos">Gráficos: alto</button><button class="tb" id="som" aria-pressed="true" title="Ligar ou desligar os sons">Som: ligado</button><span class="tb tb-help">Setas movem a vista · arraste para girar · botão direito move · roda para zoom</span>`;
   let panMode = false;
+  { const leve = (() => { try { return localStorage.getItem('rc2_gfx') === 'leve'; } catch (x) { return false; } })() || /[?&](post=0|q=low)/.test(location.search); $('#gfx').textContent = leve ? 'Gráficos: leve' : 'Gráficos: alto';
+    $('#gfx').onclick = () => { try { localStorage.setItem('rc2_gfx', leve ? 'alto' : 'leve'); } catch (x) { } location.reload(); }; }
   const somBtn = () => { const on = !window.SFX || SFX.enabled; $('#som').textContent = on ? 'Som: ligado' : 'Som: desligado'; $('#som').setAttribute('aria-pressed', String(on)); };
   $('#som').onclick = () => { if (window.SFX) { SFX.set(!SFX.enabled); if (SFX.enabled) SFX.ok(); } somBtn(); }; somBtn();
   $('#camera-mode').onclick = () => {

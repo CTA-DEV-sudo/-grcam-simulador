@@ -313,8 +313,8 @@ const SCN = (() => {
   /* ---- porto: navio, contêineres, cais, carregador, horizonte ---- */
   function ship(ctx) {
     const { scene } = ctx, D = new T.Group(), cz = -48;
-    const hullM = MAT.paint(0x4a2622, { wear: 0.5, seed: 141, rep: [0.1, 0.1] }), deckM = MAT.paint(0x555b52, { wear: 0.6, seed: 211, rep: [0.2, 0.2] }), white = MAT.paint(0xe8e6e0, { wear: 0.3, seed: 143 }), dgr = MAT.paint(0x1d2226, { wear: 0.3, seed: 213, rep: [0.1, 0.1] });
-    const hatchM = MAT.paint(0x5b6b73, { wear: 0.55, seed: 215 }), yel = MAT.paint(0xd2a024, { wear: 0.4, seed: 217 }), st = MAT.steel({ tint: 0x6e7378 }), glass = MAT.flat(0x1d2a33, { rough: 0.1, metal: 0.5 }), rope = MAT.flat(0x2a2823, { rough: 0.9, metal: 0 });
+    const hullM = MAT.paint(0x3c2234, { wear: 0.5, seed: 141, rep: [0.1, 0.1] }), deckM = MAT.paint(0x555b52, { wear: 0.6, seed: 211, rep: [0.2, 0.2] }), white = MAT.paint(0xe8e6e0, { wear: 0.3, seed: 143 }), dgr = MAT.paint(0x1d2226, { wear: 0.3, seed: 213, rep: [0.1, 0.1] });
+    const hatchM = MAT.paint(0xa8432f, { wear: 0.55, seed: 215 }), yel = MAT.paint(0xd2a024, { wear: 0.4, seed: 217 }), st = MAT.steel({ tint: 0x6e7378 }), glass = MAT.flat(0x1d2a33, { rough: 0.1, metal: 0.5 }), rope = MAT.flat(0x2a2823, { rough: 0.9, metal: 0 });
     const sh = new T.Shape(); sh.moveTo(50, -8); sh.lineTo(-14, -8); sh.quadraticCurveTo(-30, -7.2, -41, 0); sh.quadraticCurveTo(-30, 7.2, -14, 8); sh.lineTo(50, 8); sh.quadraticCurveTo(52, 8, 52, 5); sh.lineTo(52, -5); sh.quadraticCurveTo(52, -8, 50, -8);
     const hg = new T.ExtrudeGeometry(sh, { depth: 9, bevelEnabled: false, curveSegments: 14 }); hg.rotateX(-Math.PI / 2); const hull = mesh(hg, hullM); hull.position.set(0, -2.1, cz); D.add(hull);
     const bg = new T.ExtrudeGeometry(sh, { depth: 1.3, bevelEnabled: false, curveSegments: 14 }); bg.rotateX(-Math.PI / 2); const band = mesh(bg, dgr); band.scale.set(1.002, 1, 1.012); band.position.set(0, -2.05, cz); D.add(band);
@@ -331,7 +331,7 @@ const SCN = (() => {
     [-1, 1].forEach(s => { rod(D, [-14, 7.95, cz + s * 7.85], [50, 7.95, cz + s * 7.85], 0.022, st, 6); rod(D, [-14, 7.45, cz + s * 7.85], [50, 7.45, cz + s * 7.85], 0.022, st, 6); });
     [[-12, -12], [-16, -18], [30, 30], [44, 42]].forEach(([sx, qx]) => { const a = [sx, 7.3, cz + 7.7], b = [qx, 0.75, -26.2], m = [(sx + qx) / 2, 3.4, (a[2] + b[2]) / 2]; pipePath(D, [a, m, b], 0.06, rope); D.add(at(cyl(0.2, 0.26, 0.5, st, 12), sx, 7.15, cz + 7.7)); });
     scene.add(bake(D));
-    const nm = plate(['MV ALUMINA STAR'], 9, 1.0, { bg: '#4a2622', fg: '#f2f2f2', h: 128, w: 1024, size: 84, border: false }); scene.add(at(nm, 18, 4.6, cz + 8.02));
+    const nm = plate(['MV ALUMINA STAR'], 9, 1.0, { bg: '#3c2234', fg: '#f2f2f2', h: 128, w: 1024, size: 84, border: false }); scene.add(at(nm, 18, 4.6, cz + 8.02));
   }
   function container(g, x, y, z, rot, mat) {
     const b = box(6.06, 2.59, 2.44, mat); b.position.set(x, y + 1.295, z); b.rotation.y = rot; g.add(b);
@@ -354,16 +354,19 @@ const SCN = (() => {
     // postes de iluminação do cais
     const lampM = MAT.flat(0xfff3dd, { emissive: 0xfff1d6, ei: 1.3, rough: 0.4 });
     [-30, -4, 22].forEach(x => { D.add(at(cyl(0.12, 0.22, 16, st, 12), x, 8, -24)); bx(0.8, 0.1, 0.8, st, x, 0.05, -24); bx(0.14, 0.14, 3.6, st, x, 16.1, -24); [-1.4, -0.7, 0, 0.7, 1.4].forEach(o => bx(0.5, 0.18, 0.14, lampM, x, 15.9, -24 + o, { cast: false })); });
-    // contêineres empilhados
-    const base = MAT.corr(0xd0d0d0, [22, 1]), cols = [0xc2483a, 0x35669a, 0xdcae3a, 0xd8d6cf, 0x4f8a58, 0x9a5a38].map(c => { const m = base.clone(); m.color.setHex(c); return m; });
-    let k = 0; const rnd = () => { k = (k * 9301 + 49297) % 233280; return k / 233280; };
-    const place = (xs, zs, maxH, skip) => xs.forEach(x => zs.forEach((z, zi) => { const n = 1 + Math.floor(rnd() * maxH); if (rnd() < skip) return; for (let h = 0; h < n; h++) container(D, x + (rnd() - 0.5) * 0.12, h * 2.59, z, 0, cols[Math.floor(rnd() * cols.length)]); }));
-    place([-31, -24.6], [-22.4, -19.5, -16.6, -13.7], 3, 0.15); place([24.6, 31], [-22.4, -19.5, -16.6], 3, 0.1); place([28, 34.5], [-6, -3.1], 2, 0.2);
+    // porto de granéis (como na ALUMAR): pilhas de bauxita e de alumina no lugar de contêineres
+    { const pile = (r, h, seed) => { const g = new T.CylinderGeometry(r * 0.08, r, h, 40, 6), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), j = 1 + 0.1 * Math.sin(a * 5 + y + seed) + 0.06 * Math.sin(a * 13 - y * 2 + seed); if (y < h / 2 - 0.01) p.setXYZ(i, x * j, y + 0.15 * Math.sin(a * 7 + seed), z * j); } g.computeVertexNormals(); return g; };
+      const bxM = MAT.bauxite([8, 3]), alM = MAT.flat(0xe9e2d2, { rough: 0.95 });
+      [[-28, -17, 9, 6.5, 1], [-36, -9, 6, 4.2, 2]].forEach(([x, z, r, h, sd]) => { const m = mesh(pile(r, h, sd), bxM); m.position.set(x, h / 2 - 0.05, z); scene.add(m); });
+      [[29, -16, 8, 6, 3], [36, -6, 5, 3.6, 4]].forEach(([x, z, r, h, sd]) => { const m = mesh(pile(r, h, sd), alM); m.position.set(x, h / 2 - 0.05, z); scene.add(m); });
+      // galerias elevadas de correia até as pilhas
+      const gm = MAT.paint(0xc6cbce, { wear: 0.4, seed: 151 });
+      [[-12, -20, -24, -17], [12, -20, 24, -16]].forEach(([x0, z0, x1, z1]) => { const len = Math.hypot(x1 - x0, z1 - z0), ang = Math.atan2(z1 - z0, x1 - x0); const gal = new T.Group(); gal.add(at(box(len, 1.2, 1.6, gm), len / 2, 0, 0)); gal.add(at(box(len, 0.1, 1.9, MAT.paint(0x8a4a30, { wear: 0.6, seed: 153 })), len / 2, -0.62, 0)); gal.position.set(x0, 9, z0); gal.rotation.y = -ang; gal.rotation.z = -0.12; scene.add(gal); for (let t = 0.15; t < 1; t += 0.35) { const px = x0 + (x1 - x0) * t, pz = z0 + (z1 - z0) * t; scene.add(at(box(0.5, 9 - t * 2.5, 0.5, gm), px, (9 - t * 2.5) / 2, pz)); } }); }
     // pilha de bauxita na descarga
     { const g = new T.CylinderGeometry(0.4, 5.0, 3.4, 30, 5), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), j = 1 + 0.12 * Math.sin(a * 5 + y) + 0.08 * Math.sin(a * 11 - y * 2); if (y < 1.6) p.setXYZ(i, x * j, y + 0.12 * Math.sin(a * 7), z * j); } g.computeVertexNormals();
       const m = mesh(g, MAT.bauxite([6, 2])); m.position.set(19.2, 1.7, 2.2); scene.add(m); const m2 = mesh(g.clone(), MAT.bauxite([6, 2])); m2.scale.set(0.5, 0.5, 0.5); m2.position.set(22.0, 0.85, -2.0); scene.add(m2); }
     // carregador de navio: contraventamento, plataforma, calha telescópica
-    { const sl = MAT.paint(0x5a6168, { wear: 0.5, seed: 145 });
+    { const sl = MAT.paint(0xc6cbce, { wear: 0.45, seed: 145 });
       [3, 7, 11].forEach(y => { rod(D, [-14, y - 3.5, -15], [-9, y + 0.5, -15], 0.07, sl, 8); rod(D, [-9, y - 3.5, -15], [-14, y + 0.5, -15], 0.07, sl, 8); bx(5.2, 0.12, 0.12, sl, -11.5, y + 0.5, -15); });
       bx(6.4, 0.08, 2.2, gal, -11.5, 7.0, -15.4); railing(D, [-14.6, 7.04, -16.5], [-8.4, 7.04, -16.5], yel); railing(D, [-14.6, 7.04, -14.3], [-8.4, 7.04, -14.3], yel);
       [-0.82, 0.82].forEach(o => { for (let x = -23; x <= 1; x += 2) { rod(D, [x, 13.3, -22 + o], [x + 1, 14.7, -22 + o], 0.05, sl, 6); rod(D, [x + 1, 14.7, -22 + o], [x + 2, 13.3, -22 + o], 0.05, sl, 6); } });
@@ -703,8 +706,10 @@ const SCN = (() => {
     ctx.tick((dt) => { seaM.normalMap.offset.x += dt * 0.004; seaM.normalMap.offset.y += dt * 0.0025; });
     scene.add(at(box(240, 1.6, 2, MAT.concrete([40, 1], 0x8a8784, 13)), 0, -0.4, -18.2));
     // carregador de navio
-    const sl = MAT.paint(0x5a6168, { wear: 0.5, seed: 145 });
+    const sl = MAT.paint(0xc6cbce, { wear: 0.45, seed: 145 });
     scene.add(at(box(1.2, 14, 1.2, sl), -14, 7, -15)); scene.add(at(box(1.2, 14, 1.2, sl), -9, 7, -15)); scene.add(at(box(26, 1.4, 1.6, sl), -11, 14, -22));
+    // bauxita derramada sob e ao lado da correia
+    { const sp = MAT.bauxite([2, 2]); [[-9, 0.35, 0.9], [-3.5, -0.4, 0.7], [2.5, 0.5, 1.0], [8.5, -0.2, 0.8], [11, 0.9, 0.5]].forEach(([x, z, r], i) => { const g = new T.SphereGeometry(r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2); const m = mesh(g, sp, { cast: false }); m.scale.set(1.6, 0.28, 1); m.rotation.y = i; m.position.set(x, 0, z); scene.add(m); }); }
     // estrutura da correia
     const H = 1.25, X0 = -13, X1 = 13; const galv = MAT.galv({ rep: [8, 1] });
     [-0.78, 0.78].forEach(z => { scene.add(at(box(X1 - X0, 0.2, 0.08, galv), 0, H - 0.25, z)); scene.add(at(box(X1 - X0, 0.12, 0.06, galv), 0, 0.42, z)); });

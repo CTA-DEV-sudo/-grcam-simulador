@@ -6,7 +6,9 @@ const W = (() => {
      para não estourar a memória de vídeo do navegador; ?q=high força a qualidade total */
   const MOB = !/[?&]q=high/.test(location.search) && (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) || (window.matchMedia && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 900));
   const LOW = MOB || /[?&]q=low/.test(location.search);
-  const NOPOST = LOW || !/[?&]post=1/.test(location.search);
+  /* gráficos altos (SSAO + bloom + FXAA) ligados por padrão no computador; ?post=0 ou a escolha 'leve' desligam */
+  const GFX = (() => { try { return localStorage.getItem('rc2_gfx'); } catch (e) { return null; } })();
+  const NOPOST = LOW || /[?&]post=0/.test(location.search) || (GFX === 'leve' && !/[?&]post=1/.test(location.search));
   const TS = MOB ? 384 : LOW ? 256 : 768;
   let ANISO = 8;
 
@@ -143,7 +145,7 @@ const W = (() => {
     clad: (rep = [1, 1]) => { const s = claddingSet(); return std({ map: LOW ? tex(s.map, rep) : imageTex('/planta/textures/brushed-stainless.png', rep), roughnessMap: tex(s.rough, rep, false), normalMap: tex(s.normal, rep, false), normalScale: new T.Vector2(0.25, 0.25), roughness: 0.48, metalness: 0.82, envI: 1.15 }); },
     corr: (color, rep = [6, 1]) => { const s = corrugatedSet(color); return std({ map: LOW ? tex(s.map, rep) : imageTex('/planta/textures/corrugated-steel.png', rep), color: LOW ? 0xffffff : (color ?? 0xffffff), roughnessMap: tex(s.rough, rep, false), normalMap: tex(s.normal, rep, false), normalScale: new T.Vector2(0.8, 0.8), roughness: 0.72, metalness: 0.58, envI: 1.05 }); },
     rubber: (rep = [1, 1]) => { const s = rubberSet(); const m = std({ map: tex(s.map, rep), roughnessMap: tex(s.rough, rep, false), roughness: 1, metalness: 0 }); return m; },
-    bauxite: (rep = [1, 1]) => { const s = bauxiteSet(); return std({ map: tex(s.map, rep), normalMap: tex(s.normal, rep, false), roughness: 0.95, metalness: 0 }); },
+    bauxite: (rep = [1, 1]) => { const s = bauxiteSet(); const m = std({ map: tex(s.map, rep), normalMap: tex(s.normal, rep, false), roughness: 0.95, metalness: 0 }); m.color.setRGB(0.62, 0.42, 0.36); return m; },
     flat: (color, o = {}) => std({ color, roughness: o.rough ?? 0.6, metalness: o.metal ?? 0.1, emissive: o.emissive ?? 0, emissiveIntensity: o.ei ?? 1, transparent: !!o.opacity, opacity: o.opacity ?? 1, side: o.side ?? T.FrontSide, depthWrite: o.depthWrite ?? true }),
     water: (rep = [30, 15]) => { const s = TS, h = fbm(s, 8, 5, 77), h2 = fbm(s, 24, 3, 79); const f = new Float32Array(s * s); for (let i = 0; i < f.length; i++) f[i] = h[i] * 0.7 + h2[i] * 0.3;
       const m = std({ color: 0x24444f, normalMap: tex(normalFrom(f, s, 9), rep, false), normalScale: new T.Vector2(0.55, 0.55), roughness: 0.14, metalness: 0.05, envI: 0.9 }); return m; },
