@@ -48,6 +48,7 @@ aside h2{font-size:18px;margin:6px 0 12px}
   <aside id="side"></aside>
 </main>
 <script src="/planta/energias-data.js"></script>
+<script src="/planta/sfx.js"></script>
 <script>
 (() => {
   const D = AREA_INTERATIVA, $ = s => document.querySelector(s);
@@ -85,7 +86,7 @@ aside h2{font-size:18px;margin:6px 0 12px}
         return `<button class="op ${cls}" data-k="${k}" data-j="${j}" ${a[k] != null ? 'disabled' : ''}>${esc(o)}</button>`; }).join('')}</div>`).join('') +
       (Object.keys(a).length === 3 ? `<div class="nota">${esc(p.nota)}</div>` : '') +
       `<div style="display:flex;gap:8px;margin-top:16px"><button class="btn" id="bk">Visão geral</button>${i < D.pontos.length - 1 ? '<button class="btn p" id="nx">Próximo ponto →</button>' : ''}</div>` + score();
-    document.querySelectorAll('.op').forEach(b => b.onclick = () => { a[b.dataset.k] = +b.dataset.j; open(i); });
+    document.querySelectorAll('.op').forEach(b => b.onclick = () => { const k = b.dataset.k, j = +b.dataset.j; if (a[k] == null && window.SFX) { if (j === p[k].c) SFX.ok(); else SFX.mod(); } a[k] = j; open(i); });
     $('#bk').onclick = () => { cur = -1; document.querySelectorAll('.hs').forEach(b => b.classList.remove('sel')); intro(); };
     if ($('#nx')) $('#nx').onclick = () => open(i + 1);
   }

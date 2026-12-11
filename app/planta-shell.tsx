@@ -16,6 +16,7 @@ const simulationScripts = [
   '/planta/world.js',
   '/planta/scenes.js',
   '/planta/sa-data.js',
+  '/planta/sfx.js',
   '/planta/engine.js',
 ]
 

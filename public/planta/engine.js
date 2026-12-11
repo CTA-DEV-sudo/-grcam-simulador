@@ -33,7 +33,12 @@
 
   /* ---------- utilidades ---------- */
   const clock = () => { const s = Math.floor((Date.now() - G.t0) / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-  function add(k, msg, c) { G.log.push({ k, msg, at: clock() }); if (c && (k === 'crit' || k === 'mod')) G.fails[c] = true; if (k === 'crit') G.score -= 20; if (k === 'mod') G.score -= 5; G.score = Math.max(0, G.score); hud(); }
+  function sfx(k, msg) {
+    const X = window.SFX; if (!X) return;
+    const play = () => { if (k === 'ok') X.ok(); else if (k === 'info') X.info(); else if (k === 'crit') X.crit(); else if (k === 'mod') { X.mod(); if (/partiu|partida/i.test(msg)) X.motor(); } };
+    if (G._inAct) setTimeout(play, 170); else play();
+  }
+  function add(k, msg, c) { G.log.push({ k, msg, at: clock() }); sfx(k, msg); if (c && (k === 'crit' || k === 'mod')) G.fails[c] = true; if (k === 'crit') G.score -= 20; if (k === 'mod') G.score -= 5; G.score = Math.max(0, G.score); hud(); }
   const api = {
     ok: (m) => add('ok', m), info: (m) => add('info', m), mod: (m, c) => add('mod', m, c),
     animate: (object, path, to, duration) => ctx.animate(object, path, to, duration),
@@ -96,7 +101,10 @@
   }
   function act(i) {
     const a = G._acts[i]; if (!a) return;
-    const result = a.run(); if (result !== false) ctx.perform(R.me, R.anchors[G.sel], G.sel, R.kinds && R.kinds[G.sel]); render();
+    const X = window.SFX, kind = R.kinds && R.kinds[G.sel];
+    if (X) { if (/cadeado|bloque|capa/i.test(a.t)) X.lock(); else if (kind === 'valve') X.valve(); else if (kind === 'talk' || /pedir|avisar|combinar|comunicar|chamar/i.test(a.t)) X.talk(); else X.press(); }
+    G._inAct = true; let result; try { result = a.run(); } finally { G._inAct = false; }
+    if (result !== false) ctx.perform(R.me, R.anchors[G.sel], G.sel, R.kinds && R.kinds[G.sel]); render();
     if (!G.cen && SA.cen.when(S) && !$('#modal').classList.contains('on')) setTimeout(openCen, 700);
   }
 
@@ -145,7 +153,7 @@
 
   /* ---------- mudança de cenário ---------- */
   function openCen() {
-    if (G.cen) return; const C = SA.cen; G.mom = 3; G.cen = { at: clock() }; if (C.before) C.before(S, R); render();
+    if (G.cen) return; const C = SA.cen; G.mom = 3; G.cen = { at: clock() }; if (window.SFX) SFX.alert(); if (C.before) C.before(S, R); render();
     let left = 60;
     const lab = { best: 'best', ok: 'okk', mod: 'bad', crit: 'bad' };
     const draw = (chosen) => {
@@ -170,7 +178,7 @@
       draw(i);
     };
     draw();
-    G.tmr = setInterval(() => { left--; const t = $('#tm'), b = $('#tb'); if (t) t.textContent = left + 's'; if (b) b.style.width = Math.max(0, left / 60 * 100) + '%'; if (left <= 0) { clearInterval(G.tmr); add('mod', 'O grupo não decidiu no tempo da cena.'); } }, 1000);
+    G.tmr = setInterval(() => { left--; if (window.SFX && left <= 10 && left > 0) SFX.tick(left <= 5); const t = $('#tm'), b = $('#tb'); if (t) t.textContent = left + 's'; if (b) b.style.width = Math.max(0, left / 60 * 100) + '%'; if (left <= 0) { clearInterval(G.tmr); add('mod', 'O grupo não decidiu no tempo da cena.'); } }, 1000);
   }
 
   /* ---------- debriefing e bancada ---------- */
@@ -187,7 +195,7 @@
     try { const all = JSON.parse(localStorage.getItem('rc2_results') || '[]'); all.push(res); localStorage.setItem('rc2_results', JSON.stringify(all.slice(-80))); } catch (e) { }
   }
   function openDeb() {
-    G.mom = 4; render(); ctx.home();
+    G.mom = 4; render(); ctx.home(); if (window.SFX) setTimeout(() => SFX.finish(), 200);
     const cr = criteria(); const crOk = cr.filter(([c, ok]) => CRITERIOS[c][0] === 'Crítico' && ok).length, crN = cr.filter(([c]) => CRITERIOS[c][0] === 'Crítico').length;
     const D = SA.deb;
     modal(`<div class="pn w"><div class="ph"><div><div class="eyebrow">Momento 5 · Debriefing</div><h2>SA${SA.id} · ${esc(SA.titulo)}</h2></div><div class="eyebrow" style="color:var(--mu)">${esc(grupo)} · ${clock()}</div></div>
@@ -211,8 +219,10 @@
     };
   }
 
-  $('#tools').innerHTML = `<button class="tb" id="home" aria-label="Restaurar vista inicial" title="Restaurar vista inicial">Vista inicial</button><button class="tb" id="camera-mode" aria-pressed="false" title="Arraste para mover a câmera sem girar a cena">Mover câmera</button><div class="zoom-controls" aria-label="Controles de zoom"><button class="tb tb-icon" id="zoom-out" aria-label="Afastar a câmera" title="Afastar">−</button><button class="tb tb-icon" id="zoom-in" aria-label="Aproximar a câmera" title="Aproximar">+</button></div><span class="tb tb-help">Setas movem a vista · arraste para girar · botão direito move · roda para zoom</span>`;
+  $('#tools').innerHTML = `<button class="tb" id="home" aria-label="Restaurar vista inicial" title="Restaurar vista inicial">Vista inicial</button><button class="tb" id="camera-mode" aria-pressed="false" title="Arraste para mover a câmera sem girar a cena">Mover câmera</button><div class="zoom-controls" aria-label="Controles de zoom"><button class="tb tb-icon" id="zoom-out" aria-label="Afastar a câmera" title="Afastar">−</button><button class="tb tb-icon" id="zoom-in" aria-label="Aproximar a câmera" title="Aproximar">+</button></div><button class="tb" id="som" aria-pressed="true" title="Ligar ou desligar os sons">Som: ligado</button><span class="tb tb-help">Setas movem a vista · arraste para girar · botão direito move · roda para zoom</span>`;
   let panMode = false;
+  const somBtn = () => { const on = !window.SFX || SFX.enabled; $('#som').textContent = on ? 'Som: ligado' : 'Som: desligado'; $('#som').setAttribute('aria-pressed', String(on)); };
+  $('#som').onclick = () => { if (window.SFX) { SFX.set(!SFX.enabled); if (SFX.enabled) SFX.ok(); } somBtn(); }; somBtn();
   $('#camera-mode').onclick = () => {
     panMode = !panMode;
     ctx.setPanMode(panMode);
