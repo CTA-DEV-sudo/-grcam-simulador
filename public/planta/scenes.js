@@ -708,8 +708,6 @@ const SCN = (() => {
     // carregador de navio
     const sl = MAT.paint(0xc6cbce, { wear: 0.45, seed: 145 });
     scene.add(at(box(1.2, 14, 1.2, sl), -14, 7, -15)); scene.add(at(box(1.2, 14, 1.2, sl), -9, 7, -15)); scene.add(at(box(26, 1.4, 1.6, sl), -11, 14, -22));
-    // bauxita derramada sob e ao lado da correia
-    { const sp = MAT.bauxite([2, 2]); [[-9, 0.35, 0.9], [-3.5, -0.4, 0.7], [2.5, 0.5, 1.0], [8.5, -0.2, 0.8], [11, 0.9, 0.5]].forEach(([x, z, r], i) => { const g = new T.SphereGeometry(r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2); const m = mesh(g, sp, { cast: false }); m.scale.set(1.6, 0.28, 1); m.rotation.y = i; m.position.set(x, 0, z); scene.add(m); }); }
     // estrutura da correia
     const H = 1.25, X0 = -13, X1 = 13; const galv = MAT.galv({ rep: [8, 1] });
     [-0.78, 0.78].forEach(z => { scene.add(at(box(X1 - X0, 0.2, 0.08, galv), 0, H - 0.25, z)); scene.add(at(box(X1 - X0, 0.12, 0.06, galv), 0, 0.42, z)); });
