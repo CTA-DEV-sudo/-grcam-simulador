@@ -17,8 +17,8 @@ const AREA_INTERATIVA = {
       x: 30.5, y: 39.7, nome: 'M-201 · motor de 440 V',
       energia: { op: ['Térmica', 'Elétrica', 'Pressão'], c: 1 },
       perigo: { op: ['Choque nos bornes da caixa de ligação', 'Ruído', 'Corte em chapa'], c: 0 },
-      controle: { op: ['Pedir ao operador para não ligar', 'Bloqueio da gaveta, teste de funcionalidade e medição de ausência de tensão', 'Luva de vaqueta'], c: 1 },
-      nota: 'O teste de funcionalidade prova que o bloqueio segura; a medição com detector aferido prova que os bornes estão sem tensão.',
+      controle: { op: ['Pedir ao operador para não ligar', 'Bloqueio da gaveta, teste de energia zero e medição de ausência de tensão', 'Luva de vaqueta'], c: 1 },
+      nota: 'O teste de energia zero prova que o bloqueio segura; a medição com detector aferido prova que os bornes estão sem tensão.',
     },
     {
       x: 38.6, y: 52.8, nome: 'Acoplamento motor–bomba',
