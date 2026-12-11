@@ -19,6 +19,7 @@
   const ctx = W.create($('#view'), Object.assign({ side }, SA.cfg));
   const R = SCN[SA.scene](ctx);
   SA.init(S, R);
+  if (window.SFX) SFX.profile = SA.id === 4 ? 'correia' : SA.id === 2 ? 'reducao' : 'refinaria';
   window.__sa = { G, S, R, ctx, SA };
   const tags = {};
   Object.keys(R.parts).forEach(id => {

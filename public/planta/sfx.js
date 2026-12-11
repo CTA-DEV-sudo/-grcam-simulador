@@ -41,8 +41,13 @@
     src.connect(f); f.connect(g); g.connect(master); src.start(t0);
   }
 
+
+  function tone2(bus, o) { const keep = master; master = bus; try { tone(o); } finally { master = keep; } }
+  function noise2(bus, o) { const keep = master; master = bus; try { noise(o); } finally { master = keep; } }
+
   const SFX = {
     get enabled() { return on; },
+    profile: null,
     set(v) {
       on = !!v; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) { }
       if (!on && amb) { amb.stop(); amb = null; } else if (on) SFX.ambient();
@@ -82,15 +87,56 @@
     },
     // debriefing: fechamento
     finish() { [523, 659, 784, 1047].forEach((f, i) => tone({ f, dur: 0.32, vol: 0.14, at: i * 0.12, type: 'triangle' })); },
-    // ruído de fundo da planta (zumbido elétrico + ventilação), bem baixo
+    // ambiente industrial: ronco de fundo, motores, ventilação e eventos aleatórios (batidas metálicas,
+    // ar comprimido, vapor, bip de ré de empilhadeira); o perfil muda com a área da situação
     ambient() {
       const c = ac(); if (!c || !on || amb) return;
-      const len = c.sampleRate * 4, buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0);
-      let last = 0; for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; ch[i] = last * 3.2 + 0.05 * Math.sin(i / c.sampleRate * 2 * Math.PI * 60); }
-      const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
-      const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
-      const g = c.createGain(); g.gain.value = 0.05;
-      src.connect(f); f.connect(g); g.connect(master); src.start(); amb = src;
+      const prof = SFX.profile || 'refinaria', nodes = [], timers = [];
+      const bus = c.createGain(); bus.gain.value = 0; bus.connect(master);
+      bus.gain.linearRampToValueAtTime(1, c.currentTime + 2.5);
+      const loopNoise = (sec, color) => {
+        const len = c.sampleRate * sec, buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0);
+        let l = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; l = color === 'brown' ? (l + 0.02 * w) / 1.02 : w; ch[i] = color === 'brown' ? l * 3.5 : w; }
+        const src = c.createBufferSource(); src.buffer = buf; src.loop = true; return src;
+      };
+      const chain = (src, type, freq, q, vol) => {
+        const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+        const g = c.createGain(); g.gain.value = vol; src.connect(f); f.connect(g); g.connect(bus); src.start(); nodes.push(src); return g;
+      };
+      // ronco grave do galpão
+      chain(loopNoise(5, 'brown'), 'lowpass', 220, 0.7, 0.09);
+      // ventilação / exaustores
+      chain(loopNoise(3, 'white'), 'bandpass', 700, 0.6, 0.012);
+      // motores elétricos (60 Hz e harmônicos) com variação lenta
+      [[60, 0.018], [120, 0.012], [180, 0.005]].forEach(([f, v]) => {
+        const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f + Math.random() * 0.6;
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320;
+        const g = c.createGain(); g.gain.value = v; const lfo = c.createOscillator(), lg = c.createGain();
+        lfo.frequency.value = 0.07 + Math.random() * 0.1; lg.gain.value = v * 0.4; lfo.connect(lg); lg.connect(g.gain);
+        o.connect(lp); lp.connect(g); g.connect(bus); o.start(); lfo.start(); nodes.push(o, lfo);
+      });
+      if (prof === 'correia') {
+        // correia em movimento: chiado da lona e batida ritmada dos roletes
+        chain(loopNoise(3, 'white'), 'bandpass', 2400, 1.2, 0.01);
+        let k = 0; timers.push(setInterval(() => { if (!on) return; noise2(bus, { dur: 0.03, f: 900 + (k++ % 3) * 140, q: 5, vol: 0.05 }); }, 340));
+      }
+      if (prof === 'reducao') {
+        // zumbido forte das cubas e do barramento
+        const o = c.createOscillator(); o.type = 'square'; o.frequency.value = 120; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260;
+        const g = c.createGain(); g.gain.value = 0.02; o.connect(lp); lp.connect(g); g.connect(bus); o.start(); nodes.push(o);
+      }
+      const ev = {
+        clank() { const f = [420, 610, 880][Math.floor(Math.random() * 3)]; noise2(bus, { dur: 0.08, f: 1600, q: 2, vol: 0.12 }); [f, f * 2.76, f * 5.4].forEach((h, i) => tone2(bus, { f: h, dur: 0.9 - i * 0.2, vol: 0.035 / (i + 1), type: 'sine', att: 0.002 })); },
+        air() { noise2(bus, { dur: 0.6 + Math.random() * 0.9, f: 5200, ft: 'highpass', q: 0.5, vol: 0.05, decay: 0.6 }); },
+        steam() { noise2(bus, { dur: 1.6 + Math.random(), f: 3000, ft: 'bandpass', q: 0.4, vol: 0.06, decay: 0.4 }); },
+        beeper() { for (let i = 0; i < 5; i++) tone2(bus, { f: 1180, dur: 0.22, vol: 0.022, type: 'square', at: i * 0.5, lp: 2500 }); },
+        hammer() { for (let i = 0; i < 3; i++) { noise2(bus, { dur: 0.05, f: 2200, q: 3, vol: 0.07, at: i * 0.45 }); tone2(bus, { f: 1350, dur: 0.35, vol: 0.015, at: i * 0.45, att: 0.002 }); } },
+        crane() { tone2(bus, { f: 85, f2: 110, glide: 2.5, dur: 3, vol: 0.03, type: 'sawtooth', lp: 400, att: 0.4, rel: 0.8 }); },
+      };
+      const pool = { refinaria: ['clank', 'air', 'steam', 'steam', 'beeper', 'hammer'], reducao: ['clank', 'air', 'crane', 'crane', 'beeper', 'hammer'], correia: ['clank', 'air', 'beeper', 'hammer', 'clank'] }[prof] || ['clank', 'air', 'beeper'];
+      const next = () => { timers.push(setTimeout(() => { if (on && document.visibilityState !== 'hidden') ev[pool[Math.floor(Math.random() * pool.length)]](); next(); }, 3500 + Math.random() * 6500)); };
+      next();
+      amb = { stop() { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); bus.gain.cancelScheduledValues(c.currentTime); bus.gain.setTargetAtTime(0, c.currentTime, 0.3); setTimeout(() => nodes.forEach(n => { try { n.stop(); } catch (e) { } }), 1500); } };
     },
   };
   // o navegador só libera áudio depois de um clique ou tecla
