@@ -75,6 +75,41 @@ const SCN = (() => {
     g.add(boltsAt([[w * 0.45, h * 0.5 + 0.02, d * 0.45], [-w * 0.45, h * 0.5 + 0.02, d * 0.45], [w * 0.45, h * 0.5 + 0.02, -d * 0.45], [-w * 0.45, h * 0.5 + 0.02, -d * 0.45]], { r: 0.02, h: 0.02 }));
     return bake(g);
   }
+  // botoeira local industrial: caixa metálica cinza-escuro, sinaleiras com plaquetas, botões com anel cromado,
+  // botão de emergência tipo cogumelo, prensa-cabos e eletroduto até o piso
+  function botoeira(x, z, tag, o = {}) {
+    const g = new T.Group(), y0 = 1.5, zf = z + 0.078, galv = MAT.galv();
+    const L = (h) => new T.Color(h).convertSRGBToLinear().getHex();
+    const chrome = MAT.flat(0xc9cdd1, { rough: 0.18, metal: 1 });
+    g.add(at(cyl(0.035, 0.035, 1.3, galv, 12), x, 0.65, z - 0.05));
+    g.add(at(box(0.22, 0.012, 0.22, galv), x, 0.006, z - 0.05));
+    g.add(at(rbox(0.12, 0.3, 0.02, galv, 0.004), x, y0, z - 0.075));
+    const encl = MAT.paint(o.color ?? 0x3b4046, { wear: 0.25, seed: o.seed ?? 99, rough: 0.55 });
+    g.add(at(rbox(0.28, 0.42, 0.14, encl, 0.018), x, y0, z));
+    g.add(at(rbox(0.265, 0.405, 0.012, MAT.paint(0x454b52, { wear: 0.2, seed: (o.seed ?? 99) + 1 }), 0.01), x, y0, z + 0.07));
+    [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([i, j]) => g.add(at(cylZ(0.009, 0.008, chrome, 10), x + i * 0.115, y0 + j * 0.185, zf + 0.003)));
+    g.add(at(plate([tag], 0.22, 0.045, { bg: '#111418', fg: '#f2f2f2', border: false, h: 96, size: tag.length > 16 ? 30 : 38 }), x, y0 + 0.165, zf + 0.002));
+    const pl = (t, px, py) => g.add(at(plate([t], 0.085, 0.024, { bg: '#f4f4f0', fg: '#111111', border: false, h: 64, size: 30 }), px, py, zf + 0.002));
+    const pilot = (col, on, px, py, txt) => {
+      g.add(at(cylZ(0.022, 0.012, chrome, 24), px, py, zf + 0.006));
+      const base = on ? L(col) : new T.Color(L(col)).multiplyScalar(0.35).getHex(); const d = sphere(0.017, MAT.flat(base, { emissive: L(col), ei: on ? 1.6 : 0.0, rough: 0.15 }), { cast: false }, 18, 10); d.scale.z = 0.6; g.add(at(d, px, py, zf + 0.013));
+      pl(txt, px, py + 0.04);
+    };
+    pilot(0x2fbf5a, o.running ?? true, x - 0.06, y0 + 0.08, 'LIGADO'); pilot(0xd93a2b, !(o.running ?? true), x + 0.06, y0 + 0.08, 'DESLIGADO');
+    const push = (col, px, py, txt, guard) => {
+      g.add(at(cylZ(0.026, 0.014, chrome, 28), px, py, zf + 0.007));
+      if (guard) { const gr = torus(0.027, 0.006, MAT.flat(0x1b1d20, { rough: 0.5 }), Math.PI * 2); gr.position.set(px, py, zf + 0.018); g.add(gr); }
+      g.add(at(cylZ(0.019, 0.02, MAT.flat(L(col), { rough: 0.35 }), 24), px, py, zf + 0.018));
+      pl(txt, px, py + 0.045);
+    };
+    push(0x1f8a43, x - 0.06, y0 - 0.03, 'LIGA', true); push(0xc41e24, x + 0.06, y0 - 0.03, 'DESLIGA', false);
+    const eDisk = cylZ(0.04, 0.004, MAT.flat(L(0xf2c200), { rough: 0.5 }), 32); g.add(at(eDisk, x, y0 - 0.135, zf + 0.004));
+    g.add(at(cylZ(0.014, 0.02, chrome, 18), x, y0 - 0.135, zf + 0.014));
+    const mush = sphere(0.028, MAT.flat(L(0xc41e24), { rough: 0.3 }), {}, 24, 12); mush.scale.z = 0.55; g.add(at(mush, x, y0 - 0.135, zf + 0.03));
+    [-0.06, 0.06].forEach(dx => { g.add(at(cyl(0.016, 0.019, 0.035, MAT.flat(0x1b1d20, { rough: 0.6 }), 14), x + dx, y0 - 0.228, z)); });
+    g.add(at(cyl(0.013, 0.013, y0 - 0.25, MAT.galv({ tint: 0x9aa0a6 }), 10), x - 0.06, (y0 - 0.25) / 2, z));
+    return g;
+  }
   function lamp(color, on) { return sphere(0.04, MAT.flat(color, { emissive: color, ei: on ? 2.5 : 0.05, rough: 0.2 }), { cast: false }, 16, 10); }
   function setLamp(m, on) { m.material.emissiveIntensity = on ? 2.5 : 0.05; }
 
@@ -482,11 +517,7 @@ const SCN = (() => {
     const curve = new T.CatmullRomCurve3([new T.Vector3(cx + 1.6, 2.6, 1.0), new T.Vector3(-3.5, 2.4, 0.6), new T.Vector3(-1.9, 2.1, 0.2), new T.Vector3(-1.6, 1.95, 0)]);
     scene.add(mesh(new T.TubeGeometry(curve, 40, 0.04, 8), MAT.flat(0x1d2024, { rough: 0.7 })));
     // botoeira local
-    const bot = new T.Group(); const bx = -3.8, bz = 1.6;
-    bot.add(at(cyl(0.04, 0.04, 1.4, MAT.galv(), 12), bx, 0.7, bz));
-    bot.add(at(rbox(0.3, 0.42, 0.2, MAT.paint(0xd8a21c, { wear: 0.4, seed: 99 }), 0.03), bx, 1.52, bz));
-    bot.add(at(cylZ(0.05, 0.05, MAT.flat(0x1f8a43, { rough: 0.4 }), 20), bx, 1.6, bz + 0.12)); bot.add(at(cylZ(0.06, 0.06, MAT.flat(0xb3261e, { rough: 0.4 }), 20), bx, 1.43, bz + 0.12));
-    bot.add(at(plate(['BP-201'], 0.22, 0.06, { bg: '#1b1f24', fg: '#f2f2f2', border: false }), bx, 1.7, bz + 0.105));
+    const bx = -3.8, bz = 1.6; const bot = botoeira(bx, bz, 'BP-201 · M-201', { seed: 99 });
     R.parts.botoeira = ctx.hit(bot, 'botoeira'); R.anchors.botoeira = [bx, 1.5, bz]; R.names.botoeira = 'Botoeira local liga/desliga';
     // EPI
     const epi = new T.Group(); const ex = -10.4, ez = -1.0;
@@ -698,10 +729,7 @@ const SCN = (() => {
     R.parts.rolete = ctx.hit(jamHit, 'rolete'); R.anchors.rolete = [jam.position.x, H, 0]; R.names.rolete = 'Rolete de carga travado';
     R.jam = jam;
     // botoeira local
-    const bot = new T.Group(); const bx = -6.2, bz = 2.0;
-    bot.add(at(cyl(0.04, 0.04, 1.4, galv, 10), bx, 0.7, bz));
-    bot.add(at(rbox(0.3, 0.42, 0.2, MAT.paint(0xd8a21c, { wear: 0.5, seed: 151 }), 0.03), bx, 1.52, bz));
-    bot.add(at(cylZ(0.05, 0.05, MAT.flat(0x1f8a43), 20), bx, 1.6, bz + 0.12)); bot.add(at(cylZ(0.06, 0.06, MAT.flat(0xb3261e), 20), bx, 1.43, bz + 0.12));
+    const bx = -6.2, bz = 2.0; const bot = botoeira(bx, bz, 'CT-101 · ACIONAMENTO', { seed: 151 });
     R.parts.botoeira = ctx.hit(bot, 'botoeira'); R.anchors.botoeira = [bx, 1.5, bz]; R.names.botoeira = 'Botoeira local CT-101';
     // painel elétrico
     const pn = new T.Group(); const px = -10.5, pz = -2.8;
