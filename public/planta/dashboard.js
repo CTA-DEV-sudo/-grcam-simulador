@@ -39,7 +39,6 @@ function sndLbl(){const on=!SFXok()||SFX.enabled;snd.textContent=on?'Som: ligado
 snd.onclick=()=>{if(SFXok()){SFX.set(!SFX.enabled);if(SFX.enabled)SFX.ui()}sndLbl()};
 if(SFXok()) SFX.profile='mapa';
 const sp=document.getElementById('splash');
-let seen=false; try{seen=sessionStorage.getItem('rc2_splash')==='1'}catch(e){}
-if(!seen){sp.hidden=false}
-document.getElementById('enter').onclick=()=>{try{sessionStorage.setItem('rc2_splash','1')}catch(e){} if(SFXok()){SFX.unlock();SFX.start();SFX.ambient()} sp.classList.add('off'); setTimeout(()=>sp.hidden=true,600)};
+sp.hidden=false; setTimeout(()=>{const b=document.getElementById('enter'); if(b) b.focus()},50);
+document.getElementById('enter').onclick=()=>{if(SFXok()){SFX.unlock();SFX.start();SFX.ambient()} sp.classList.add('off'); setTimeout(()=>sp.hidden=true,600)};
 sndLbl(); draw();
