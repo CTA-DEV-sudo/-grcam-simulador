@@ -110,7 +110,23 @@ const SCN = (() => {
     g.add(at(cyl(0.013, 0.013, y0 - 0.25, MAT.galv({ tint: 0x9aa0a6 }), 10), x - 0.06, (y0 - 0.25) / 2, z));
     return g;
   }
-  function lamp(color, on) { return sphere(0.04, MAT.flat(color, { emissive: color, ei: on ? 2.5 : 0.05, rough: 0.2 }), { cast: false }, 16, 10); }
+  // sinaleira industrial: cúpula colorida com aro cromado (padrão das botoeiras); a cúpula é o mesh que acende
+  const CHROME = () => MAT.flat(0xc9cdd1, { rough: 0.18, metal: 1 });
+  const linC = (h) => new T.Color(h).convertSRGBToLinear().getHex();
+  function lamp(color, on) {
+    const c = linC(color), dim = new T.Color(c).multiplyScalar(0.15).getHex();
+    const d = sphere(0.018, MAT.flat(dim, { emissive: c, ei: on ? 2.5 : 0.05, rough: 0.15 }), { cast: false }, 18, 12);
+    const bz = cylZ(0.026, 0.012, MAT.flat(0xd5d9dd, { rough: 0.3, metal: 0.8 }), 24); bz.position.z = -0.01; d.add(bz);
+    return d;
+  }
+  function plaq(txt, w = 0.085, h = 0.024) { return plate([txt], w, h, { bg: '#f4f4f0', fg: '#111111', border: false, h: 64, size: 30 }); }
+  function pushButton(color, guard) {
+    const g = new T.Group();
+    g.add(at(cylZ(0.026, 0.014, CHROME(), 28), 0, 0, 0.007));
+    if (guard) { const gr = torus(0.027, 0.006, MAT.flat(0x1b1d20, { rough: 0.5 }), Math.PI * 2); gr.position.z = 0.018; g.add(gr); }
+    g.add(at(cylZ(0.019, 0.02, MAT.flat(linC(color), { rough: 0.35 }), 24), 0, 0, 0.018));
+    return g;
+  }
   function setLamp(m, on) { m.material.emissiveIntensity = on ? 2.5 : 0.05; }
 
   /* ================= REFINARIA · BP-201 ================= */
@@ -495,10 +511,23 @@ const SCN = (() => {
     R.drawers = {}; const dn = [['G2', 'G2 · BP-202', 1.68, false], ['G1', 'G1 · BP-201', 1.08, true], ['G3', 'G3 · AGITADOR', 0.48, true]];
     dn.forEach(([k, txt, y, on]) => {
       ccm.add(at(rbox(0.9, 0.52, 0.04, MAT.paint(0xbfc1bc, { wear: 0.15, seed: 95 }), 0.01), cx, y, cz + 0.36));
-      const pl = plate([txt], 0.5, 0.09, { bg: '#f1efe8', fg: '#1b1f24', border: false, fade: k === 'G2' ? 0.0 : 0 }); at(pl, cx - 0.12, y + 0.17, cz + 0.385); ccm.add(pl);
-      const lg = lamp(0x2fbf5a, on); at(lg, cx - 0.32, y - 0.1, cz + 0.39); ccm.add(lg);
-      const lr = lamp(0xd93a2b, !on); at(lr, cx - 0.2, y - 0.1, cz + 0.39); ccm.add(lr);
-      const h = new T.Group(); h.position.set(cx + 0.28, y - 0.04, cz + 0.4); h.add(at(cyl(0.06, 0.06, 0.04, MAT.flat(0x1b1f24), 20), 0, 0, 0)); h.children[0].rotation.x = Math.PI / 2; h.add(at(rbox(0.05, 0.2, 0.05, MAT.flat(0x1b1f24, { rough: 0.4 }), 0.015), 0, 0.06, 0.03)); h.rotation.z = on ? 0 : -Math.PI / 2; ccm.add(h);
+      const fz = cz + 0.382;
+      const pl = plate([txt], 0.42, 0.07, { bg: '#111418', fg: '#f2f2f2', border: false, h: 96, size: 46 }); at(pl, cx - 0.16, y + 0.185, fz); ccm.add(pl);
+      [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([i, j]) => ccm.add(at(cylZ(0.008, 0.008, CHROME(), 10), cx + i * 0.42, y + j * 0.23, fz)));
+      const lg = lamp(0x2fbf5a, on); at(lg, cx - 0.3, y + 0.05, fz + 0.012); ccm.add(lg); ccm.add(at(plaq('LIGADO'), cx - 0.3, y + 0.095, fz));
+      const lr = lamp(0xd93a2b, !on); at(lr, cx - 0.18, y + 0.05, fz + 0.012); ccm.add(lr); ccm.add(at(plaq('DESLIGADO'), cx - 0.18, y + 0.095, fz));
+      ccm.add(at(pushButton(0x1f8a43, true), cx - 0.3, y - 0.1, fz)); ccm.add(at(plaq('LIGA'), cx - 0.3, y - 0.05, fz));
+      ccm.add(at(pushButton(0xc41e24, false), cx - 0.18, y - 0.1, fz)); ccm.add(at(plaq('DESLIGA'), cx - 0.18, y - 0.05, fz));
+      // seccionadora: espelho com posições O / I e manopla bloqueável
+      ccm.add(at(rbox(0.15, 0.15, 0.012, MAT.flat(0x2a2d31, { rough: 0.5, metal: 0.3 }), 0.01), cx + 0.28, y - 0.04, fz + 0.004));
+      ccm.add(at(plate(['I'], 0.03, 0.025, { bg: '#2a2d31', fg: '#f2f2f2', border: false, h: 64, size: 44 }), cx + 0.28, y + 0.047, fz + 0.011));
+      ccm.add(at(plate(['O'], 0.03, 0.025, { bg: '#2a2d31', fg: '#f2f2f2', border: false, h: 64, size: 44 }), cx + 0.335, y - 0.04, fz + 0.011));
+      ccm.add(at(plaq('SECCIONADORA', 0.13, 0.022), cx + 0.28, y + 0.1, fz));
+      const h = new T.Group(); h.position.set(cx + 0.28, y - 0.04, fz + 0.012);
+      h.add(at(cylZ(0.045, 0.02, MAT.flat(0x15171a, { rough: 0.35 }), 28), 0, 0, 0.01));
+      h.add(at(rbox(0.04, 0.13, 0.03, MAT.flat(0x15171a, { rough: 0.35 }), 0.012), 0, 0.045, 0.03));
+      h.add(at(rbox(0.032, 0.028, 0.012, MAT.flat(linC(0xc41e24), { rough: 0.5 }), 0.005), 0, 0.09, 0.047));
+      h.rotation.z = on ? 0 : -Math.PI / 2; ccm.add(h);
       const lk = padlock(); lk.position.set(cx + 0.28, y - 0.2, cz + 0.45); lk.visible = false; scene.add(lk);
       R.drawers[k] = { on, lg, lr, h, lk, team: [] };
     });
@@ -736,7 +765,7 @@ const SCN = (() => {
     pn.add(at(cabinet(1.6, 2.1, 0.6, 0xc5c7c2, 0.35, 153), px, 1.05, pz));
     pn.add(at(plate(['QD-CT101 · 440 V'], 1.2, 0.16, { bg: '#1b1f24', fg: '#f2f2f2' }), px, 1.9, pz + 0.31));
     const pk = new T.Group(); pk.position.set(px + 0.35, 1.25, pz + 0.33); pk.add(rbox(0.07, 0.24, 0.06, MAT.flat(0x1b1f24), 0.02)); pn.add(pk); R.panelKnob = pk;
-    const pg = lamp(0x2fbf5a, true), pr = lamp(0xd93a2b, false); at(pg, px - 0.3, 1.5, pz + 0.32); at(pr, px - 0.15, 1.5, pz + 0.32); pn.add(pg); pn.add(pr); R.pLamps = [pg, pr];
+    const pg = lamp(0x2fbf5a, true), pr = lamp(0xd93a2b, false); at(pg, px - 0.3, 1.5, pz + 0.32); at(pr, px - 0.15, 1.5, pz + 0.32); pn.add(pg); pn.add(pr); R.pLamps = [pg, pr]; pn.add(at(plaq('LIGADO'), px - 0.3, 1.545, pz + 0.31)); pn.add(at(plaq('DESLIGADO'), px - 0.15, 1.545, pz + 0.31));
     R.parts.painel = ctx.hit(pn, 'painel'); R.anchors.painel = [px, 1.3, pz + 0.3]; R.names.painel = 'QD-CT101 · Painel da correia';
     const lkP = padlock(); lkP.position.set(px + 0.5, 1.05, pz + 0.36); lkP.visible = false; scene.add(lkP); R.lockPanel = lkP;
     // caixa coletiva
