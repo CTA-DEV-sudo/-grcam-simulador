@@ -255,3 +255,4 @@ h3:first-child{margin-top:0}
 .seg button.on{background:linear-gradient(180deg,#ffd665,#e8951c);color:#2a1700}
 .card{border-radius:12px;background:linear-gradient(180deg,#262c34,#1b2026);box-shadow:0 3px 0 #0a0d10}
 .card.right{box-shadow:0 3px 0 #0c2418,0 0 16px rgba(83,176,127,.25)} .card.wrong{box-shadow:0 3px 0 #200b09,0 0 16px rgba(226,87,75,.25)}
+@media (max-width:700px){.tb{padding:7px 10px;font-size:12.5px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.65)}.tb.tb-icon{width:34px;height:34px}.tb-help{display:none}}

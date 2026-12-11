@@ -2,9 +2,12 @@
    Render leve por padrão (ACES nativo). O pipeline HDR opcional (SSAO + bloom + FXAA) só liga com ?post=1. */
 const W = (() => {
   const T = THREE;
-  const LOW = /[?&]q=low/.test(location.search);
+  /* celulares e tablets usam o modo leve automaticamente (texturas menores, sombra 1024, resolução contida),
+     para não estourar a memória de vídeo do navegador; ?q=high força a qualidade total */
+  const MOB = !/[?&]q=high/.test(location.search) && (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) || (window.matchMedia && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 900));
+  const LOW = MOB || /[?&]q=low/.test(location.search);
   const NOPOST = LOW || !/[?&]post=1/.test(location.search);
-  const TS = LOW ? 256 : 768;
+  const TS = MOB ? 384 : LOW ? 256 : 768;
   let ANISO = 8;
 
   /* ---------- ruído ---------- */
@@ -954,11 +957,11 @@ const W = (() => {
   /* ---------- cena ---------- */
   function create(el, o) {
     const wantPost = !NOPOST && !!window.WebGL2RenderingContext;
-    const renderer = new T.WebGLRenderer({ antialias: !wantPost, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    const renderer = new T.WebGLRenderer({ antialias: !wantPost, preserveDrawingBuffer: !MOB, powerPreference: MOB ? 'default' : 'high-performance' });
     const usePost = wantPost && renderer.capabilities.isWebGL2 && !!renderer.extensions.get('EXT_color_buffer_float');
     ANISO = Math.min(16, renderer.capabilities.getMaxAnisotropy());
     const exposure = o.exposure ?? 0.88;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 1 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOB ? 1.5 : LOW ? 1 : 2));
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = usePost ? T.NoToneMapping : T.ACESFilmicToneMapping; renderer.toneMappingExposure = exposure;
     /* no modo HDR o fundo e a névoa entram "pré-invertidos" para o ACES devolver exatamente a cor original */
@@ -966,6 +969,13 @@ const W = (() => {
     renderer.domElement.setAttribute('aria-label', 'Cena 3D interativa. Use as setas do teclado para mover a vista panorâmica. Arraste para girar, o botão direito para deslocar e a roda para aproximar ou afastar.');
     renderer.domElement.tabIndex = 0;
     el.appendChild(renderer.domElement);
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      let ld = document.getElementById('loading');
+      if (!ld) { ld = document.createElement('div'); ld.id = 'loading'; ld.innerHTML = '<div class="ld-in"><div class="ld-t"></div><div class="ld-s"></div><a class="ld-back" href="/">← Voltar ao mapa</a></div>'; document.body.appendChild(ld); }
+      ld.className = 'err'; ld.querySelector('.ld-t').textContent = 'A cena 3D foi interrompida pelo aparelho.';
+      ld.querySelector('.ld-s').textContent = 'Feche outras abas e aplicativos e atualize a página. No celular, a experiência é mais leve; para a aula, prefira notebook ou computador.';
+    });
     const ov = document.createElement('div'); ov.className = 'v-ov'; el.appendChild(ov);
     const scene = new T.Scene(); scene.background = sceneCol(o.bg ?? 0x1b2026); scene.fog = new T.Fog(sceneCol(o.fog ?? o.bg ?? 0x1b2026), o.fogNear ?? 22, o.fogFar ?? 75);
     scene.environment = buildEnv(renderer, 'shed'); envI.v = (o.env ?? 0.42) * 1.45;

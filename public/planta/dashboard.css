@@ -57,7 +57,7 @@ a{color:inherit;text-decoration:none}
 .sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:12px;flex-wrap:wrap}
 .sec-h h2{margin:6px 0 0;font-size:22px;font-weight:600}
 .map .cap{color:var(--mu2);font:500 11.5px var(--m);letter-spacing:.06em;text-transform:uppercase}
-.map svg{width:100%;height:auto;max-height:440px;display:block}
+.map svg{width:100%;height:auto;display:block;border-radius:12px;overflow:hidden}
 .mk{cursor:pointer}
 .mk circle.r{fill:none;stroke:var(--amb);stroke-width:1.2;opacity:.6;transform-origin:center;transform-box:fill-box;animation:pulse 2.4s ease-out infinite}
 @keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(2.4);opacity:0}}
@@ -87,3 +87,16 @@ a{color:inherit;text-decoration:none}
 .res button{border-radius:9px;background:linear-gradient(180deg,#2e353e,#1e242b);box-shadow:0 3px 0 #0a0d10;font-weight:700;transition:transform .12s,box-shadow .12s}
 .res button:hover{transform:translateY(-1px)}
 .res button:active{transform:translateY(2px);box-shadow:0 1px 0 #0a0d10}
+
+/* mapa aéreo */
+.map .lb text{font:700 11px var(--m);letter-spacing:.14em;fill:#f1f3f5}
+.map .nt{font:700 11px var(--m);fill:#fff}
+.mk .sd{fill:rgba(0,0,0,.45)}
+.mk .pin{transition:transform .18s}
+.mk .n{font:800 13px var(--f)}
+.mk .tg rect{fill:rgba(12,15,19,.86);stroke:rgba(255,255,255,.25)}
+.mk .t1{font:700 10.5px var(--m);fill:#fff;letter-spacing:.04em}
+.mk .t2{font:500 10.5px var(--f);fill:#b9c1ca}
+.mk:hover .pin,.mk.hl .pin{transform:translateY(-5px) scale(1.12)}
+.mk:hover .tg rect,.mk.hl .tg rect{stroke:#ffd27a}
+@media (max-width:760px){.mk .tg{display:none}.map .lb text{font-size:13px}}

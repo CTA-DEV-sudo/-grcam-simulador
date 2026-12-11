@@ -2,7 +2,7 @@
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const st={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const g=document.getElementById('g'); g.value=st.get('rc2_grupo','Grupo 1'); g.oninput=()=>{st.set('rc2_grupo',g.value.trim()||'Grupo 1');draw()};
-const pos={1:[505,238],2:[830,470],3:[600,300],4:[170,560]};
+const pos={1:[482,268],2:[880,425],3:[512,315],4:[210,462]};
 function results(){try{return JSON.parse(st.get('rc2_results','[]'))}catch(e){return[]}}
 function draw(){
   const R=results(), grp=g.value.trim()||'Grupo 1';
@@ -14,7 +14,8 @@ function draw(){
   document.getElementById('d1').innerHTML=`<a class="day1" href="/planta/energias.html"><img src="/planta/area-bp201.jpg" alt="Imagem interativa da casa de bombas"><div class="bd"><div class="eyebrow">Dia 1 · Comum às duas trilhas</div><h2>Imagem interativa: que energia está aqui?</h2><p class="fo">Clique nos pontos da área e diga qual energia, qual perigo e qual controle. Atividade em grupo, cerca de 20 min.</p><span class="go">Abrir a imagem →</span></div></a>`;
   document.getElementById('trE').innerHTML=track('Elétrica');
   document.getElementById('trM').innerHTML=track('Mecânica');
-  document.getElementById('mk').innerHTML=SAS.map(s=>{const [x,y]=pos[s.id];const lx=s.id===2?x+18:s.id===4?x+18:x+18;return `<g class="mk" data-sa="${s.id}" transform="translate(${x} ${y})"><circle class="r" r="11"/><circle class="c" r="11" fill="#e0a43a"/><text text-anchor="middle" y="4" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#15120c">${s.id}</text><text x="18" y="-6" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e9ebee">SA${s.id} · ${s.trilha.toUpperCase()}</text><text x="18" y="9" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#9aa3ad">${esc(s.os.equip.split(' · ')[0])}</text></g>`}).join('');
+  const TC={'Elétrica':'#f2b233','Mecânica':'#5fb3d9'};
+  document.getElementById('mk').innerHTML=SAS.map(s=>{const [x,y]=pos[s.id];const c=TC[s.trilha]||'#e0a43a';const left=s.id===1||s.id===2;const tx=left?-22:22,anc=left?'end':'start';const lw=150,lx=left?-22-lw:22;return `<g class="mk" data-sa="${s.id}" transform="translate(${x} ${y})"><ellipse class="sd" cx="0" cy="2" rx="9" ry="3.5"/><circle class="r" r="12" style="stroke:${c}"/><g class="pin"><path d="M0 2 C-3 -6 -15 -12 -15 -24 A15 15 0 1 1 15 -24 C15 -12 3 -6 0 2Z" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="0" cy="-24" r="9.5" fill="#101418"/><text text-anchor="middle" y="-19.5" class="n" fill="${c}">${s.id}</text></g><g class="tg" transform="translate(${lx} -40)"><rect width="${lw}" height="34" rx="8"/><text x="10" y="14" class="t1">SA${s.id} · ${s.trilha.toUpperCase()}</text><text x="10" y="28" class="t2">${esc(s.os.equip.split(' · ')[0])}</text></g></g>`}).join('');
   document.querySelectorAll('.mk').forEach(m=>{m.onclick=()=>location.href='sa?sa='+m.dataset.sa;m.onmouseenter=()=>hl(m.dataset.sa,1);m.onmouseleave=()=>hl(m.dataset.sa,0)});
   document.querySelectorAll('.sa:not(.act)').forEach(c=>{c.onclick=e=>{e.preventDefault();location.assign('/sa?sa='+c.dataset.sa)};c.onmouseenter=()=>hl(c.dataset.sa,1);c.onmouseleave=()=>hl(c.dataset.sa,0)});
   const rows=R.slice().reverse();
