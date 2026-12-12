@@ -260,6 +260,15 @@ const W = (() => {
     for (let i = 0; i <= n; i++) { const a = i / n * Math.PI / 2; P.push([Math.max(0.0001, r2 * Math.cos(a)), -r2 + r2 * Math.sin(a)]); }
     return lathe(P, mat, seg);
   }
+  const _brand = new Map();
+  function brandMat(fg, bg, wrap) {
+    const k = fg + bg + !!wrap; if (_brand.has(k)) return _brand.get(k);
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
+    x.fillStyle = bg; x.fillRect(0, 0, 256, 64); x.fillStyle = fg; x.font = '900 46px "DejaVu Sans", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ALUMAR', 128, 34);
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = ANISO; if (wrap) { t.wrapS = T.ClampToEdgeWrapping; }
+    const m = new T.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.4, metalness: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: wrap ? T.FrontSide : T.FrontSide });
+    _brand.set(k, m); return m;
+  }
   function person(o = {}) {
     const g = new T.Group(); g.name = 'pessoa';
     const n = o.seed ?? PEOPLE.length, rr = rng(n * 53 + 17), pick = (a) => a[Math.floor(rr() * a.length)];
@@ -268,6 +277,7 @@ const W = (() => {
     const beardOn = o.beard ?? rr() < 0.4, stache = o.mustache ?? (beardOn || rr() < 0.25), muffOn = o.earmuff ?? rr() < 0.5;
     const bh = o.height ?? (0.97 + rr() * 0.08), bw = o.build ?? (0.96 + rr() * 0.1);
     const suit = MAT.paint(sc, { wear: 0.18, seed: 51, metal: 0, rough: 1, rep: [2, 2] });
+    const top = o.top != null ? MAT.paint(o.top, { wear: 0.15, seed: 52, metal: 0, rough: 1, rep: [2, 2] }) : suit;
     const L = (h) => new T.Color(h).convertSRGBToLinear().getHex();
     const skin = MAT.flat(L(skinHex), { rough: 0.6, metal: 0 }); skin.envMapIntensity = 0.25;
     const skinD = MAT.flat(new T.Color(L(skinHex)).multiplyScalar(0.7).getHex(), { rough: 0.7, metal: 0 });
@@ -318,20 +328,20 @@ const W = (() => {
     const bl = cyl(0.176, 0.176, 0.05, belt, 32); bl.scale.z = 0.72; bl.position.y = 1.03; g.add(bl);
     g.add(at(rbox(0.07, 0.05, 0.02, MAT.steel(), 0.01), 0, 1.03, 0.127));
     g.add(at(rbox(0.075, 0.1, 0.05, belt, 0.014), 0.19, 0.97, 0.03));                                    // porta-ferramentas
-    { const ov = torus(0.17, 0.02, suit, Math.PI * 2, { cast: false }); ov.rotation.x = Math.PI / 2; ov.scale.set(1.03, 0.7, 1); ov.position.y = 1.07; g.add(ov); }   // blusão caindo sobre o cinto
-    const torso = lathe([[0.17, 1.04], [0.165, 1.1], [0.172, 1.2], [0.19, 1.3], [0.205, 1.38], [0.205, 1.44], [0.175, 1.49], [0.08, 1.53], [0.001, 1.54]], suit, 32);
+    { const ov = torus(0.17, 0.02, top, Math.PI * 2, { cast: false }); ov.rotation.x = Math.PI / 2; ov.scale.set(1.03, 0.7, 1); ov.position.y = 1.07; g.add(ov); }   // blusão caindo sobre o cinto
+    const torso = lathe([[0.17, 1.04], [0.165, 1.1], [0.172, 1.2], [0.19, 1.3], [0.205, 1.38], [0.205, 1.44], [0.175, 1.49], [0.08, 1.53], [0.001, 1.54]], top, 32);
     torso.scale.set(1.04, 1, 0.66); g.add(torso);
     [[0.187, 1.27], [0.2, 1.36]].forEach(([r, y]) => { const b = cyl(r + 0.004, r + 0.004, 0.034, refl, 32, { cast: false }); b.scale.set(1.04, 1, 0.66); b.position.y = y; g.add(b); });
     [-1, 1].forEach(s => {
-      g.add(at(rbox(0.09, 0.1, 0.018, suit, 0.01), s * 0.085, 1.31, 0.128));                         // bolsos do peito
+      g.add(at(rbox(0.09, 0.1, 0.018, top, 0.01), s * 0.085, 1.31, 0.128));                         // bolsos do peito
       g.add(at(box(0.092, 0.012, 0.02, seam), s * 0.085, 1.365, 0.13));
-      g.add(at(rbox(0.1, 0.1, 0.02, suit, 0.01), s * 0.085, 1.31, -0.128));                          // bolsos nas costas
-      g.add(at(rbox(0.085, 0.018, 0.07, suit, 0.008), s * 0.15, 1.495, 0).rotateZ(-s * 0.35));        // ombreira
+      g.add(at(rbox(0.1, 0.1, 0.02, top, 0.01), s * 0.085, 1.31, -0.128));                          // bolsos nas costas
+      g.add(at(rbox(0.085, 0.018, 0.07, o.top != null ? suit : top, 0.008), s * 0.15, 1.495, 0).rotateZ(-s * 0.35));        // ombreira
     });
     g.add(at(box(0.008, 0.38, 0.01, seam), 0, 1.27, 0.134));                                           // zíper
     g.add(at(rbox(0.05, 0.07, 0.01, white, 0.005), 0.09, 1.2, 0.134));                                 // crachá
     g.add(at(rbox(0.04, 0.095, 0.03, dark, 0.008), -0.13, 1.42, 0.1));                                // rádio
-    const collar = cyl(0.07, 0.078, 0.045, suit, 24); collar.position.y = 1.535; g.add(collar);
+    const collar = cyl(0.07, 0.078, 0.045, suit, 24); if (o.brand) { g.add(at(mesh(new T.PlaneGeometry(0.085, 0.022), brandMat(o.top != null ? '#2b2a6b' : '#ffffff', 'rgba(0,0,0,0)'), { cast: false }), -0.085, 1.385, 0.139)); g.add(at(mesh(new T.PlaneGeometry(0.16, 0.035), brandMat('#2b2a6b', 'rgba(0,0,0,0)'), { cast: false }), 0, 1.4, -0.141).rotateY(Math.PI)); } collar.position.y = 1.535; g.add(collar);
     // --- EPIs do tronco: colete refletivo, cinturão de segurança, máscara semifacial
     if (o.vest) {
       const vm = MAT.flat(L(o.vest), { rough: 0.8, metal: 0, emissive: L(o.vest), ei: 0.18 });
@@ -413,10 +423,10 @@ const W = (() => {
     const pupilM = MAT.flat(L(0x171614), { rough: 0.2 });
     const glintM = MAT.flat(L(0xffffff), { rough: 0.12, emissive: L(0xffffff), ei: 0.08 });
     [-1, 1].forEach(s => {
-      const eye = sphere(0.021, eyeWhite, undefined, 24, 16); eye.scale.set(1, 0.72, 0.48); eye.position.set(s * 0.037, 0.012, 0.091); head.add(eye);
-      const iris = sphere(0.0105, irisM, undefined, 20, 12); iris.scale.set(1, 1, 0.55); iris.position.set(s * 0.037, 0.011, 0.101); head.add(iris);
-      const pupil = sphere(0.0055, pupilM, undefined, 16, 10); pupil.scale.z = 0.5; pupil.position.set(s * 0.037, 0.011, 0.106); head.add(pupil);
-      const glint = sphere(0.0025, glintM, undefined, 10, 8); glint.position.set(s * 0.034, 0.015, 0.108); head.add(glint);
+      const eye = sphere(0.025, eyeWhite, undefined, 24, 16); eye.scale.set(1, 0.86, 0.48); eye.position.set(s * 0.037, 0.012, 0.09); head.add(eye);
+      const iris = sphere(0.0145, irisM, undefined, 20, 12); iris.scale.set(1, 1, 0.55); iris.position.set(s * 0.036, 0.01, 0.1015); head.add(iris);
+      const pupil = sphere(0.0072, pupilM, undefined, 16, 10); pupil.scale.z = 0.5; pupil.position.set(s * 0.036, 0.01, 0.1068); head.add(pupil);
+      const glint = sphere(0.0034, glintM, undefined, 10, 8); glint.position.set(s * 0.032, 0.016, 0.1085); head.add(glint);
     });
     const lens2 = mesh(new T.CylinderGeometry(0.1, 0.1, 0.054, 40, 1, true, -1.0, 2.0), MAT.flat(0x5f7780, { rough: 0.18, metal: 0.18, opacity: 0.24, side: T.DoubleSide, depthWrite: false }), { cast: false });
     lens2.scale.set(0.97, 1, 1.07); lens2.position.set(0, 0.012, 0.0); head.add(lens2);
@@ -425,7 +435,7 @@ const W = (() => {
     [-1, 1].forEach(s => { const pad = sphere(0.007, MAT.flat(0xcfd2d4, { rough: 0.3 }), undefined, 8, 6); pad.position.set(s * 0.016, -0.004, 0.106); head.add(pad); const tp = box(0.006, 0.01, 0.11, fr); tp.position.set(s * 0.093, 0.016, -0.04); head.add(tp); });
     // protetor auricular tipo concha (preso ao capacete)
     if (muffOn) {
-      const cupM = MAT.flat(0x2b2f33, { rough: 0.55, metal: 0.2 }), accent = MAT.flat(L(0xd8a21c), { rough: 0.5 }), foam = MAT.flat(0x1b1d1f, { rough: 0.95 });
+      const cupM = o.brand ? MAT.flat(L(0xe8dcbf), { rough: 0.45, metal: 0 }) : MAT.flat(0x2b2f33, { rough: 0.55, metal: 0.2 }), accent = MAT.flat(L(o.brand ? 0x2b2f33 : 0xd8a21c), { rough: 0.5 }), foam = MAT.flat(0x1b1d1f, { rough: 0.95 });
       [-1, 1].forEach(s => {
         const cup = cyl(0.04, 0.043, 0.032, cupM, 20); cup.rotation.z = Math.PI / 2; cup.position.set(s * 0.108, -0.014, -0.004); head.add(cup);
         const fm = cyl(0.043, 0.043, 0.012, foam, 20); fm.rotation.z = Math.PI / 2; fm.position.set(s * 0.098, -0.012, -0.004); head.add(fm);
@@ -439,6 +449,7 @@ const W = (() => {
     const brim = mesh(new T.RingGeometry(0.128, 0.152, 48), helmM); brim.rotation.x = -Math.PI / 2; brim.position.set(0, 0.034, 0); brim.scale.set(1, 1.1, 1); brim.material.side = T.DoubleSide; head.add(brim);
     const peak = mesh(new T.RingGeometry(0.128, 0.168, 32, 1, Math.PI * 1.15, Math.PI * 0.7), helmM); peak.rotation.x = -Math.PI / 2 + 0.16; peak.position.set(0, 0.036, 0.02); peak.scale.set(1, 1.1, 1); peak.material.side = T.DoubleSide; head.add(peak);
     const rim = torus(0.131, 0.008, helmM); rim.rotation.x = Math.PI / 2; rim.scale.set(1, 1.1, 1); rim.position.y = 0.035; head.add(rim);
+    if (o.brand) { const lg = mesh(new T.CylinderGeometry(0.1325, 0.1325, 0.032, 32, 1, true, -0.62, 1.24), brandMat('#ffffff', 'rgba(0,0,0,0)', true), { cast: false }); lg.scale.set(1, 1, 1.1); lg.position.y = 0.094; head.add(lg); }
     head.rotation.x = 0.04; head.rotation.y = o.look ?? 0;
     // coluna: tronco, braços e cabeça giram juntos a partir da cintura (para se inclinar sobre o equipamento)
     const spine = new T.Group(); spine.position.set(0, 1.02, 0); spine.userData.dyn = true; g.add(spine); g.updateMatrixWorld(true);
