@@ -282,7 +282,7 @@ const W = (() => {
     const skin = MAT.flat(L(skinHex), { rough: 0.6, metal: 0 }); skin.envMapIntensity = 0.25;
     const skinD = MAT.flat(new T.Color(L(skinHex)).multiplyScalar(0.7).getHex(), { rough: 0.7, metal: 0 });
     const refl = MAT.flat(0xc9ccce, { emissive: 0x9a9a9a, ei: 0.22, rough: 0.35, metal: 0.4 });
-    const boot = MAT.flat(L(0x2a2018), { rough: 0.55, metal: 0 }), sole = MAT.flat(L(0x111111), { rough: 0.9 }); boot.envMapIntensity = 0.3;
+    const boot = MAT.flat(L(o.brand ? 0x17181a : 0x2a2018), { rough: 0.55, metal: 0 }), sole = MAT.flat(L(0x111111), { rough: 0.9 }); boot.envMapIntensity = 0.3;
     const bootCap = MAT.flat(L(0x4a3c2e), { rough: 0.35, metal: 0.1 }), lace = MAT.flat(L(0x1b1b1b), { rough: 0.8 }), padM = MAT.flat(L(0x3a3a3c), { rough: 0.9 });
     const glove = MAT.flat(L(o.glove ?? 0x8a6a3a), { rough: 0.9, metal: 0 }); glove.envMapIntensity = 0.25;
     const gloveD = MAT.flat(new T.Color(L(o.glove ?? 0x8a6a3a)).multiplyScalar(0.55).getHex(), { rough: 0.85, metal: 0 });
@@ -303,7 +303,7 @@ const W = (() => {
       up.add(lathe([[0.001, 0.47], [0.066, 0.475], [0.073, 0.52], [0.082, 0.62], [0.09, 0.74], [0.096, 0.86], [0.092, 0.93], [0.06, 0.97], [0.001, 0.98]], suit, 28));   // coxa
       up.add(at(sphere(0.07, suit, undefined, 20, 12), 0, KNEE_Y, 0));                                // volume do joelho (cobre a dobra)
       lo.add(lathe([[0.001, 0.08], [0.058, 0.085], [0.062, 0.16], [0.066, 0.26], [0.07, 0.36], [0.068, 0.46], [0.071, 0.53], [0.001, 0.535]], suit, 28));          // canela
-      band(0.068, 0.27, lo); band(0.07, 0.35, lo);
+      if (o.brand) { const lime = cyl(0.069, 0.069, 0.03, MAT.flat(L(0xc8f03a), { rough: 0.6, emissive: L(0xc8f03a), ei: 0.25 }), 28, { cast: false }); lime.position.y = 0.3; lo.add(lime); band(0.07, 0.345, lo); } else { band(0.068, 0.27, lo); band(0.07, 0.35, lo); }
       lo.add(at(rbox(0.1, 0.11, 0.03, suit, 0.015), 0, 0.5, 0.072));                                  // joelheira costurada
       lo.add(at(box(0.1, 0.006, 0.032, seam), 0, 0.557, 0.073)); lo.add(at(box(0.1, 0.006, 0.032, seam), 0, 0.443, 0.073));
       up.add(at(rbox(0.03, 0.14, 0.11, suit, 0.012), s * 0.089, 0.72, 0.012));                         // bolso lateral
@@ -328,8 +328,9 @@ const W = (() => {
     const bl = cyl(0.176, 0.176, 0.05, belt, 32); bl.scale.z = 0.72; bl.position.y = 1.03; g.add(bl);
     g.add(at(rbox(0.07, 0.05, 0.02, MAT.steel(), 0.01), 0, 1.03, 0.127));
     g.add(at(rbox(0.075, 0.1, 0.05, belt, 0.014), 0.19, 0.97, 0.03));                                    // porta-ferramentas
-    { const ov = torus(0.17, 0.02, top, Math.PI * 2, { cast: false }); ov.rotation.x = Math.PI / 2; ov.scale.set(1.03, 0.7, 1); ov.position.y = 1.07; g.add(ov); }   // blusão caindo sobre o cinto
-    const torso = lathe([[0.17, 1.04], [0.165, 1.1], [0.172, 1.2], [0.19, 1.3], [0.205, 1.38], [0.205, 1.44], [0.175, 1.49], [0.08, 1.53], [0.001, 1.54]], top, 32);
+    { const ov = torus(0.17, 0.02, suit, Math.PI * 2, { cast: false }); ov.rotation.x = Math.PI / 2; ov.scale.set(1.03, 0.7, 1); ov.position.y = 1.07; g.add(ov); }   // blusão caindo sobre o cinto
+    const torso = lathe([[0.17, 1.04], [0.165, 1.1], [0.172, 1.2], [0.19, 1.3], [0.205, 1.38], [0.205, 1.44], [0.175, 1.49], [0.08, 1.53], [0.001, 1.54]], o.top != null ? suit : top, 32);
+    if (o.top != null) { const up = lathe([[0.1745, 1.215], [0.193, 1.3], [0.208, 1.38], [0.208, 1.44], [0.178, 1.492], [0.083, 1.533], [0.001, 1.543]], top, 32); up.scale.set(1.04, 1, 0.66); g.add(up); }
     torso.scale.set(1.04, 1, 0.66); g.add(torso);
     [[0.187, 1.27], [0.2, 1.36]].forEach(([r, y]) => { const b = cyl(r + 0.004, r + 0.004, 0.034, refl, 32, { cast: false }); b.scale.set(1.04, 1, 0.66); b.position.y = y; g.add(b); });
     [-1, 1].forEach(s => {
