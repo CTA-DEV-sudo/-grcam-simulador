@@ -51,6 +51,6 @@ sndLbl(); draw();
 (function(){const svg=document.querySelector('.mapbox svg'), tb=document.querySelector('.topbar'); if(!svg) return;
   function fit(){ if(tb) document.documentElement.style.setProperty('--tbh',tb.offsetHeight+'px');
     const r=svg.getBoundingClientRect(); if(!r.width||!r.height) return; const A=r.width/r.height; let x=0,y=0,w=1000,h=680;
-    if(A>1000/680){w=Math.min(2520,680*A); x=(1000-w)/2;} else {h=Math.min(2200,1000/A); y=(680-h)/2; if(y<-760) y=-760;}
+    if(A>1000/680){w=Math.min(1800,680*A); x=Math.max(-400,(1000-w)/2);} else {h=Math.min(1280,1000/A); y=Math.max(-300,(680-h)/2);}
     svg.setAttribute('viewBox',x.toFixed(1)+' '+y.toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)); }
   fit(); addEventListener('resize',fit); setTimeout(fit,200);})();
