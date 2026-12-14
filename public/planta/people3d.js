@@ -98,20 +98,23 @@ function dressCharacter(T, gltf, o = {}) {
     const sm = new T.SkinnedMesh(g2, fabricM); sm.bind(body.skeleton, body.bindMatrix); sm.castShadow = sm.receiveShadow = true; sm.frustumCulled = false; body.parent.add(sm);
     return { pos, sel };
   }
-  const isShirt = (w) => (REG[w] === 'arm' || REG[w] === 'torso' || (REG[w] === 'legs' && W[reps[w]].y > hip - 0.05));
-  const isPants = (w) => (REG[w] === 'legs' || (REG[w] === 'torso' && W[reps[w]].y < hip + 0.16)) && W[reps[w]].y > ankle + 0.035;
+  const TUCK = hip + 0.075, WAIST = hip + 0.14;   // a camisa termina por dentro da calça; o cós fica por fora
+  const isShirt = (w) => (REG[w] === 'arm' || (REG[w] === 'torso' && W[reps[w]].y > TUCK));
+  const isPants = (w) => (REG[w] === 'legs' || (REG[w] === 'torso' && W[reps[w]].y < WAIST)) && W[reps[w]].y > ankle + 0.035;
   const armT = (p) => (Math.abs(p.x) - sh) / (wr - sh);
   // camisa: mangas retas e tronco folgado
   const shirt = garment(isShirt, (w, p, nrm, p0) => {
     if (REG[w] === 'arm') { const c = armAxis(p0.x), d = new T.Vector3(0, p.y - c.y, p.z - c.z), r = d.length(), t = armT(p0), R = (0.064 - 0.018 * t) * fit; d.setLength(r + (R - r) * 0.7 + 0.008); p.set(p.x, c.y + d.y, c.z + d.z); }
-    else { const yb = p0.y < hip + 0.08 ? (o.soft ? 0.017 : 0.026) : (o.soft ? 0.016 : 0.02); p.addScaledVector(nrm, yb); if (!fem && o.narrow) p.x *= 1 - o.narrow; }
+    else { const tk = Math.max(0, Math.min(1, (p0.y - TUCK) / 0.1)); p.addScaledVector(nrm, 0.007 + (o.soft ? 0.01 : 0.014) * tk); if (!fem && o.narrow) p.x *= 1 - o.narrow * tk; }
   }, (w, p0) => { if (REG[w] === 'arm') { const t = armT(p0); return t > 0.93 ? C.purpleD : t < 0.22 ? C.yellow : C.purple; }
-    const u = (p0.y - (hip + 0.1)) / (neckY - (hip + 0.1)); return u < 0.18 ? C.purple : C.yellow; });
+    const u = (p0.y - (hip + 0.1)) / (neckY - (hip + 0.1)); return u < 0.2 ? C.purple : C.yellow; });
   // calça: pernas retas (corte reto de uniforme)
+  const pz0 = wp('pelvis').z;
   const pants = garment(isPants, (w, p, nrm, p0) => {
     if (p0.y < hip - 0.04) { const c = legAxis(p0.x, p0.y), d = new T.Vector3(p.x - c.x, 0, p.z - c.z), r = d.length(), tt = Math.min(1, Math.max(0, (p0.y - ankle) / (hip - ankle))), R = (0.072 + 0.03 * tt) * fit;
       d.setLength(r + (R - r) * 0.78 + 0.01); p.set(c.x + d.x, p.y, c.z + d.z); }
-    else p.addScaledVector(nrm, o.soft ? 0.008 : 0.014);
+    else p.addScaledVector(nrm, p0.y > hip + 0.04 ? 0.022 : 0.014);   // cós por fora da camisa
+    { const k = Math.max(0, 1 - Math.abs(p0.y - (hip - 0.06)) / 0.2); if (k > 0 && (p.z - pz0) * fr < 0) p.z = pz0 + (p.z - pz0) * (1 - 0.28 * k); }   // glúteo menos marcado
   }, () => C.purple);
   // ---------- faixas refletivas costuradas: fitas com volume que contornam a roupa, presas ao osso
   function ribbon(gm, filt, c, d, h, mat, bone, off = 0.004) {
@@ -132,7 +135,10 @@ function dressCharacter(T, gltf, o = {}) {
   const Y = new T.Vector3(0, 1, 0), uY = (u2) => hip + 0.1 + u2 * (neckY - hip - 0.1);
   ribbon(shirt, notArm, torsoC(uY(0.2)), Y, 0.032, reflM, B['spine_01']);
   ribbon(shirt, notArm, torsoC(uY(0.82)), Y, 0.03, reflM, B['spine_03']);
-  ribbon(shirt, notArm, torsoC(hip - 0.035), Y, 0.018, hemM, B['pelvis'], 0.003);
+  { const beltM = new T.MeshStandardMaterial({ color: L(0x2a1d14), roughness: 0.55, side: T.DoubleSide }), bc = (() => { let sz = 0, k = 0; for (let w2 = 0; w2 < nw; w2++) if (pants.sel(w2) && Math.abs(pants.pos[w2].y - (hip + 0.1)) < 0.02) { sz += pants.pos[w2].z; k++; } return new T.Vector3(0, hip + 0.1, sz / Math.max(1, k)); })();
+    ribbon(pants, () => true, bc, Y, 0.036, beltM, B['pelvis'], 0.004);
+    let fz = -1e9, fy = hip + 0.1; for (let w2 = 0; w2 < nw; w2++) if (pants.sel(w2) && Math.abs(pants.pos[w2].y - fy) < 0.02 && Math.abs(pants.pos[w2].x) < 0.03) fz = Math.max(fz, pants.pos[w2].z * fr);
+    const buckle = new T.Mesh(new (T.RoundedBoxGeometry || T.BoxGeometry)(0.055, 0.04, 0.012, 3, 0.005), new T.MeshStandardMaterial({ color: L(0xb8bcc0), roughness: 0.3, metalness: 0.8 })); buckle.position.set(0, fy, fr * (fz + 0.008)); root.add(buckle); B['pelvis'].attach(buckle); }
   ['l', 'r'].forEach(sd => { const S = wp('upperarm_' + sd), E = wp('lowerarm_' + sd), Hh = wp('hand_' + sd), sx = Math.sign(S.x);
     const at = (t) => armAxis(sx * (sh + t * (wr - sh)));
     ribbon(shirt, (w2) => REG[w2] === 'arm', at(0.25), new T.Vector3(sx, 0, 0), 0.03, reflM, B['upperarm_' + sd], 0.003);
@@ -198,8 +204,8 @@ function dressCharacter(T, gltf, o = {}) {
   const rot = (nm, axis, a) => { const b = B[nm]; if (!b) return; root.updateMatrixWorld(true); const pq = b.parent.getWorldQuaternion(new T.Quaternion()); const qa = new T.Quaternion().setFromAxisAngle(axis, a); b.quaternion.premultiply(pq.clone().invert().multiply(qa).multiply(pq)); b.updateMatrixWorld(true); };
   const Z = new T.Vector3(0, 0, 1), X = new T.Vector3(1, 0, 0);
   const sL = Math.sign(wp('upperarm_l').x);
-  rot('upperarm_l', Z, -sL * (o.armDown ?? 1.36)); rot('upperarm_r', Z, sL * (o.armDown ?? 1.36));
-  rot('lowerarm_l', X, fr * 0.25); rot('lowerarm_r', X, fr * 0.25);
+  rot('upperarm_l', Z, -sL * (o.armDown ?? 1.42)); rot('upperarm_r', Z, sL * (o.armDown ?? 1.42));
+  rot('lowerarm_l', X, fr * 0.32); rot('lowerarm_r', X, fr * 0.32);
   return { root, B, top };
 }
 
@@ -220,7 +226,7 @@ function dressCharacter(T, gltf, o = {}) {
     const fem = !!o.fem, key = JSON.stringify([fem, o.top, o.suit, o.glove, o.skin, o.earmuff, o.mask, o.helmet]);
     if (protos[key]) return cb(protos[key]);
     new T.GLTFLoader().parse(bufs[fem ? 'f' : 'm'].slice(0), '/planta/models/', (gl) => {
-      try { const D = dressCharacter(T, gl, Object.assign({}, o, fem ? { fem: true, soft: 1, smooth: 16 } : { narrow: 0.07 })); protos[key] = D.root; cb(D.root); } catch (e) { console.warn('[personagens 3D]', e); } });
+      try { const D = dressCharacter(T, gl, Object.assign({}, o, fem ? { fem: true, soft: 1, smooth: 16 } : { narrow: 0.05, soft: 0.6, smooth: 14 })); protos[key] = D.root; cb(D.root); } catch (e) { console.warn('[personagens 3D]', e); } });
   }
   const PAIRS = [['spine', 'spine_01'], ['head', 'Head'], ['arm', 'upperarm'], ['elbow', 'lowerarm'], ['hand', 'hand'], ['leg', 'thigh'], ['knee', 'calf']];
   function build(g, o) {
