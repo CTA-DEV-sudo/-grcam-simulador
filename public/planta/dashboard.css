@@ -107,3 +107,7 @@ a{color:inherit;text-decoration:none}
 @media (max-width:760px){.maphead{top:10px;left:8px;right:8px;padding:0}}
 
 @media (min-width:761px){.maphead{top:auto;bottom:16px;align-items:flex-end}}
+
+.mapbox{position:relative;overflow:hidden;background:#16241c}
+.mapbox::before{content:'';position:absolute;inset:-40px;background:url(/planta/mapa-planta.jpg) center/cover no-repeat;filter:blur(22px) brightness(.42) saturate(.8);pointer-events:none}
+.mapbox>svg{position:relative;z-index:1}

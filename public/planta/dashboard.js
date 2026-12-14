@@ -1,7 +1,7 @@
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const st={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const g=document.getElementById('g'); g.value=st.get('rc2_grupo','Grupo 1'); g.oninput=()=>{st.set('rc2_grupo',g.value.trim()||'Grupo 1');draw()};
-const pos={0:[655,112],1:[628,168],2:[150,112],3:[700,205],4:[600,440]};
+const pos={0:[880,128],1:[842,232],2:[262,118],3:[958,236],4:[760,468]};
 const TC={'Elétrica':'#f2b233','Mecânica':'#5fb3d9','Dia 1':'#53b07f'};
 const LAB={'Elétrica':'Lab de Comandos Elétricos','Mecânica':'Lab de Alinhamento'};
 const D1={id:0,trilha:'Dia 1',area:'Refinaria',hora:'~20 min',titulo:'Imagem interativa: que energia está aqui?',foco:'Clique nos pontos da casa de bombas e diga qual energia, qual perigo e qual controle. Atividade em grupo, comum às duas trilhas.',href:'/planta/energias.html',img:'/planta/area-bp201.jpg'};
@@ -50,7 +50,7 @@ sndLbl(); draw();
 /* mapa ocupa a tela toda: o recorte (viewBox) acompanha o formato da janela, mostrando mais terreno e mar nas bordas */
 (function(){const svg=document.querySelector('.mapbox svg'), tb=document.querySelector('.topbar'); if(!svg) return;
   function fit(){ if(tb) document.documentElement.style.setProperty('--tbh',tb.offsetHeight+'px');
-    const r=svg.getBoundingClientRect(); if(!r.width||!r.height) return; const A=r.width/r.height; let x=0,y=0,w=1000,h=680;
-    if(A>1000/680){w=Math.min(1800,680*A); x=Math.max(-400,(1000-w)/2);} else {h=Math.min(1280,1000/A); y=Math.max(-300,(680-h)/2);}
+    const r=svg.getBoundingClientRect(); if(!r.width||!r.height) return; const A=r.width/r.height; let x=0,y=0,w=1169,h=642;
+    if(A>1169/642){h=1169/A; y=(642-h)/2;} else {h=1169/A; y=(642-h)/2;}
     svg.setAttribute('viewBox',x.toFixed(1)+' '+y.toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)); }
   fit(); addEventListener('resize',fit); setTimeout(fit,200);})();
