@@ -263,3 +263,15 @@ h3:first-child{margin-top:0}
 #loading.ready .ld-t{font-size:24px}
 #loading.ready .ld-s{font-size:16px;color:#c3cad3;max-width:520px}
 
+
+/* dica de câmera: aparece no alto da vista 3D, some sozinha e volta pelo botão "?" */
+#camhelp{position:fixed;z-index:6;top:96px;left:calc((100vw - var(--side)) / 2);transform:translate(-50%,-8px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;max-width:calc(100vw - var(--side) - 40px);
+  background:rgba(10,13,17,.82);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:9px 16px;font:600 13px/1.2 var(--f);color:#dfe4e9;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.35);
+  opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease}
+#camhelp.on{opacity:1;transform:translate(-50%,0)}
+#camhelp b{font:700 11px var(--m);letter-spacing:.14em;text-transform:uppercase;color:var(--amb,#f2b233)}
+#camhelp span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#camhelp kbd{font:700 11.5px var(--m);color:#fff;background:linear-gradient(180deg,#3a434d,#262d35);border:1px solid rgba(255,255,255,.18);border-bottom-width:3px;border-radius:7px;padding:2px 7px}
+#camhelp i{font-style:normal;font-size:15px}
+@media (min-width:901px){#tools{right:calc(var(--side) + 20px);flex-wrap:wrap}}
+@media (max-width:900px){#camhelp{top:auto;bottom:calc(52vh + 60px);left:50%;max-width:calc(100vw - 20px);font-size:12px;padding:7px 12px;gap:4px 10px}}

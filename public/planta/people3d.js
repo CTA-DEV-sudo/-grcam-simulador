@@ -148,6 +148,36 @@ function dressCharacter(T, gltf, o = {}) {
     ribbon(pants, (w2) => Math.sign(W[reps[w2]].x) === Math.sign(F.x), new T.Vector3(lx.x, sb + 0.031, lx.z), Y, 0.03, reflM, B['calf_' + sd], 0.003);
     const hx = legAxis(F.x, ankle + 0.05); ribbon(pants, (w2) => Math.sign(W[reps[w2]].x) === Math.sign(F.x), new T.Vector3(hx.x, ankle + 0.05, hx.z), Y, 0.025, hemM, B['calf_' + sd], 0.004);
   });
+  // ---------- cinto paraquedista (EPI de trabalho em altura), moldado sobre a roupa
+  if (o.harness) {
+    const hM = new T.MeshStandardMaterial({ color: L(0xf26a14), roughness: 0.6, side: T.DoubleSide }), metM = new T.MeshStandardMaterial({ color: L(0xb8bcc0), roughness: 0.3, metalness: 0.85 });
+    const sn = wNormals(shirt.pos), torsoW = []; for (let w2 = 0; w2 < nw; w2++) if (shirt.sel(w2) && REG[w2] !== 'arm') torsoW.push(w2);
+    const surf = (x, y, side) => { let best = -1, bd = 1e9; for (const w2 of torsoW) { const p = shirt.pos[w2]; if ((p.z - nz0) * fr * side <= 0) continue; const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = w2; } } return best; };
+    const top = (x) => { let best = -1, by = -1e9; for (const w2 of torsoW) { const p = shirt.pos[w2]; if (Math.abs(p.x - x) < 0.018 && p.y > by) { by = p.y; best = w2; } } return best; };
+    function strap(ids, width, bone) {
+      const pts = ids.filter(i => i >= 0).map(i => shirt.pos[i].clone().addScaledVector(sn[i], 0.009)), nrs = ids.filter(i => i >= 0).map(i => sn[i]);
+      const cv = new T.CatmullRomCurve3(pts), N = 60, pos = [], ix = [], q = new T.Vector3(), tg = new T.Vector3(), sd = new T.Vector3();
+      for (let k = 0; k <= N; k++) { const t = k / N, p = cv.getPointAt(t); cv.getTangentAt(t, tg); const nr = nrs[Math.min(nrs.length - 1, Math.round(t * (nrs.length - 1)))]; sd.crossVectors(tg, nr).normalize().multiplyScalar(width / 2);
+        pos.push(p.x - sd.x, p.y - sd.y, p.z - sd.z, p.x + sd.x, p.y + sd.y, p.z + sd.z); }
+      for (let k = 0; k < N; k++) { const a = k * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g2.setIndex(ix); g2.computeVertexNormals();
+      const m = new T.Mesh(g2, hM); m.castShadow = true; root.add(m); bone.attach(m); return m;
+    }
+    const yB = hip + 0.1, yS = neckY - 0.02, xs = 0.085 * (fem ? 0.92 : 1);
+    [-1, 1].forEach(s => {
+      const front = [yB + 0.02, yB + 0.1, yB + 0.2, neckY - 0.16, neckY - 0.08].map((y, k) => surf(s * (xs - 0.012 * k * 0.3), y, 1));
+      const back = [neckY - 0.1, neckY - 0.17].map(y => surf(s * 0.06, y, -1)).concat([surf(0, neckY - 0.22, -1)]);
+      strap(front.concat([top(s * xs)]).concat(back), 0.042, B['spine_03']);
+    });
+    { const a = surf(-0.085, neckY - 0.19, 1), b = surf(0, neckY - 0.195, 1), c = surf(0.085, neckY - 0.19, 1); strap([a, b, c], 0.03, B['spine_03']); }   // fita peitoral
+    { const d = surf(0, neckY - 0.2, -1), p = shirt.pos[d].clone().addScaledVector(sn[d], 0.016); const ring = new T.Mesh(new T.TorusGeometry(0.022, 0.005, 8, 24), metM); ring.position.copy(p); ring.lookAt(p.clone().add(sn[d])); root.add(ring); B['spine_03'].attach(ring); }   // argola dorsal
+    // cinturão e perneiras
+    const bc = (() => { let sz = 0, k = 0; for (let w2 = 0; w2 < nw; w2++) if (pants.sel(w2) && Math.abs(pants.pos[w2].y - yB) < 0.02) { sz += pants.pos[w2].z; k++; } return new T.Vector3(0, yB, sz / Math.max(1, k)); })();
+    ribbon(pants, () => true, bc, Y, 0.05, hM, B['pelvis'], 0.013);
+    ['l', 'r'].forEach(sd2 => { const F = wp('foot_' + sd2), yl = hip - 0.13, lx = legAxis(F.x, yl);
+      const lp = ribbon(pants, (w2) => Math.sign(W[reps[w2]].x) === Math.sign(F.x), new T.Vector3(lx.x, yl, lx.z), Y, 0.04, hM, B['thigh_' + sd2], 0.006); });
+    [-1, 1].forEach(s => { const i = surf(s * xs, yB, 1); if (i < 0) return; const p = shirt.pos[i].clone().addScaledVector(sn[i], 0.02); const bk = new T.Mesh(new T.TorusGeometry(0.014, 0.004, 6, 18), metM); bk.position.copy(p); bk.lookAt(p.clone().add(sn[i])); root.add(bk); B['pelvis'].attach(bk); });
+  }
   // ---------- corpo: pele, sem as partes cobertas, com o pescoço e as mãos suavizados
   { const col = new Float32Array(n * 3), hn = wNormals(BW); for (let i = 0; i < n; i++) { const w2 = wid[i], gl = o.glove != null && REG[w2] === 'hand', c = gl ? C.glove : C.skin; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; v.copy(BW[w2]); if (gl) v.addScaledVector(hn[w2], 0.004); v.applyMatrix4(Mi); P.setXYZ(i, v.x, v.y, v.z); }
     const cov = (w) => isShirt(w) || isPants(w) || REG[w] === 'foot';
@@ -223,7 +253,7 @@ function dressCharacter(T, gltf, o = {}) {
       .then(() => { pend.splice(0).forEach(([g, o]) => build(g, o)); }).catch(e => console.warn('[personagens 3D] mantidos os bonecos simples:', e.message)); }
   function proto(o, cb) {
     if (o.vest && o.top == null) o = Object.assign({}, o, { top: o.vest });
-    const fem = !!o.fem, key = JSON.stringify([fem, o.top, o.suit, o.glove, o.skin, o.earmuff, o.mask, o.helmet]);
+    const fem = !!o.fem, key = JSON.stringify([fem, o.top, o.suit, o.glove, o.skin, o.earmuff, o.mask, o.helmet, !!o.harness]);
     if (protos[key]) return cb(protos[key]);
     new T.GLTFLoader().parse(bufs[fem ? 'f' : 'm'].slice(0), '/planta/models/', (gl) => {
       try { const D = dressCharacter(T, gl, Object.assign({}, o, fem ? { fem: true, soft: 1, smooth: 16 } : { narrow: 0.05, soft: 0.6, smooth: 14 })); protos[key] = D.root; cb(D.root); } catch (e) { console.warn('[personagens 3D]', e); } });

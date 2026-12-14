@@ -42,3 +42,11 @@ const sp=document.getElementById('splash');
 sp.hidden=false; setTimeout(()=>{const b=document.getElementById('enter'); if(b) b.focus()},50);
 document.getElementById('enter').onclick=()=>{if(SFXok()){SFX.unlock();SFX.start();SFX.ambient()} sp.classList.add('off'); setTimeout(()=>sp.hidden=true,600)};
 sndLbl(); draw();
+
+/* mapa ocupa a tela toda: o recorte (viewBox) acompanha o formato da janela, mostrando mais terreno e mar nas bordas */
+(function(){const svg=document.querySelector('.mapbox svg'), tb=document.querySelector('.topbar'); if(!svg) return;
+  function fit(){ if(tb) document.documentElement.style.setProperty('--tbh',tb.offsetHeight+'px');
+    const r=svg.getBoundingClientRect(); if(!r.width||!r.height) return; const A=r.width/r.height; let x=0,y=0,w=1000,h=680;
+    if(A>1000/680){w=Math.min(2520,680*A); x=(1000-w)/2;} else {h=Math.min(2200,1000/A); y=(680-h)/2; if(y<-760) y=-760;}
+    svg.setAttribute('viewBox',x.toFixed(1)+' '+y.toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)); }
+  fit(); addEventListener('resize',fit); setTimeout(fit,200);})();

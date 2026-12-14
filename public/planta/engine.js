@@ -229,7 +229,14 @@
     };
   }
 
-  $('#tools').innerHTML = `<button class="tb" id="home" aria-label="Restaurar vista inicial" title="Restaurar vista inicial">Vista inicial</button><button class="tb" id="camera-mode" aria-pressed="false" title="Arraste para mover a câmera sem girar a cena">Mover câmera</button><div class="zoom-controls" aria-label="Controles de zoom"><button class="tb tb-icon" id="zoom-out" aria-label="Afastar a câmera" title="Afastar">−</button><button class="tb tb-icon" id="zoom-in" aria-label="Aproximar a câmera" title="Aproximar">+</button></div><button class="tb" id="gfx" title="Qualidade dos gráficos">Gráficos: alto</button><button class="tb" id="som" aria-pressed="true" title="Ligar ou desligar os sons">Som: ligado</button><span class="tb tb-help">Setas movem a vista · arraste para girar · botão direito move · roda para zoom</span>`;
+  $('#tools').innerHTML = `<button class="tb" id="home" aria-label="Restaurar vista inicial" title="Restaurar vista inicial">Vista inicial</button><button class="tb" id="camera-mode" aria-pressed="false" title="Arraste para mover a câmera sem girar a cena">Mover câmera</button><div class="zoom-controls" aria-label="Controles de zoom"><button class="tb tb-icon" id="zoom-out" aria-label="Afastar a câmera" title="Afastar">−</button><button class="tb tb-icon" id="zoom-in" aria-label="Aproximar a câmera" title="Aproximar">+</button></div><button class="tb" id="gfx" title="Qualidade dos gráficos">Gráficos: alto</button><button class="tb" id="som" aria-pressed="true" title="Ligar ou desligar os sons">Som: ligado</button><button class="tb tb-icon" id="helpcam" aria-label="Como mexer a câmera" title="Como mexer a câmera">?</button>`;
+  { const touch = matchMedia('(pointer: coarse)').matches, ch = document.getElementById('camhelp') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'camhelp' }));
+    ch.setAttribute('role', 'note');
+    ch.innerHTML = touch
+      ? '<b>Câmera</b><span><i>☝</i> Arraste para girar</span><span><i>🤏</i> Pinça para zoom</span><span><i>✌</i> Dois dedos para mover</span>'
+      : '<b>Câmera</b><span><kbd>Arrastar</kbd> girar</span><span><kbd>Botão direito</kbd> mover</span><span><kbd>Roda</kbd> zoom</span><span><kbd>← ↑ → ↓</kbd> andar pela vista</span>';
+    let tm = 0; const show = (ms) => { ch.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => ch.classList.remove('on'), ms); };
+    show(9000); const hb = document.getElementById('helpcam'); if (hb) hb.onclick = () => (ch.classList.contains('on') ? ch.classList.remove('on') : show(8000)); }
   let panMode = false;
   { const leve = (() => { try { return localStorage.getItem('rc2_gfx') === 'leve'; } catch (x) { return false; } })() || /[?&](post=0|q=low)/.test(location.search); $('#gfx').textContent = leve ? 'Gráficos: leve' : 'Gráficos: alto';
     $('#gfx').onclick = () => { try { localStorage.setItem('rc2_gfx', leve ? 'alto' : 'leve'); } catch (x) { } location.reload(); }; }

@@ -358,7 +358,7 @@ const W = (() => {
       const dr = torus(0.032, 0.007, mt); dr.position.set(0, 1.38, -0.152); g.add(dr); g.add(at(rbox(0.05, 0.03, 0.014, mt, 0.006), 0, 1.41, -0.15));
       const wb = cyl(0.182, 0.182, 0.045, hm, 32, { cast: false }); wb.scale.set(1.04, 1, 0.7); wb.position.y = 1.0; g.add(wb);
     }
-    g.children.slice(nH).forEach(c => c.traverse(m => { m.userData.keep3d = true; m.userData.keep = true; }));   // cinto paraquedista fica visível no personagem 3D
+    
     if (o.mask) {
       const mm = MAT.flat(L(0x3a5a78), { rough: 0.5, metal: 0 }), cart = MAT.flat(L(0xe07a1f), { rough: 0.5, metal: 0 });
       const st = torus(0.088, 0.006, dark, Math.PI * 2, { cast: false }); st.rotation.x = Math.PI / 2; st.position.y = 1.52; g.add(st);
