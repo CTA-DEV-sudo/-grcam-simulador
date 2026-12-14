@@ -467,7 +467,7 @@ const W = (() => {
     g.userData.ph = Math.random() * 6;
     g.onBeforeRender = () => { };
     PEOPLE.push(g);
-    if (window.P3D && !LOW) window.P3D.attach(g, o);
+    if (window.P3D && !/[?&]q=low/.test(location.search)) window.P3D.attach(g, o);   // personagens 3D também no celular
     return g;
   }
   const PEOPLE = [];

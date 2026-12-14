@@ -212,7 +212,7 @@ function dressCharacter(T, gltf, o = {}) {
   const URL = { f: '/planta/models/mantenedora.glb', m: '/planta/models/mantenedor.glb' };
   const bufs = {}, protos = {}, pend = [];
   let loading = false;
-  function fetchModels() { if (loading) return; loading = true;
+  function fetchModels() { if (loading) return; loading = true; window.__p3dT0 = performance.now();
     Promise.all(Object.entries(URL).map(([k, u]) => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.arrayBuffer(); }).then(b => { bufs[k] = b; })))
       .then(() => { pend.splice(0).forEach(([g, o]) => build(g, o)); }).catch(e => console.warn('[personagens 3D] mantidos os bonecos simples:', e.message)); }
   function proto(o, cb) {
@@ -248,6 +248,7 @@ function dressCharacter(T, gltf, o = {}) {
     });
   }
   const qa = new T.Quaternion(), qb = new T.Quaternion(), qc = new T.Quaternion();
+  if (/\/sa/.test(location.pathname) && !/[?&]q=low/.test(location.search)) fetchModels();   // começa a baixar junto com a cena
   window.P3D = {
     attach(g, o) { if (o.simple) return; if (Object.keys(bufs).length === 2) build(g, o); else { pend.push([g, o]); fetchModels(); } },
     tick(people) { people.forEach(p => { const rig = p.userData.rig; if (!rig) return; p.updateMatrixWorld(true);
