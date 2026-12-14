@@ -4,7 +4,7 @@ const g=document.getElementById('g'); g.value=st.get('rc2_grupo','Grupo 1'); g.o
 const pos={0:[880,128],1:[842,232],2:[262,118],3:[958,236],4:[760,468]};
 const TC={'Elétrica':'#f2b233','Mecânica':'#5fb3d9','Dia 1':'#53b07f'};
 const LAB={'Elétrica':'Lab de Comandos Elétricos','Mecânica':'Lab de Alinhamento'};
-const D1={id:0,trilha:'Dia 1',area:'Refinaria',hora:'~20 min',titulo:'Imagem interativa: que energia está aqui?',foco:'Clique nos pontos da casa de bombas e diga qual energia, qual perigo e qual controle. Atividade em grupo, comum às duas trilhas.',href:'/planta/energias.html',img:'/planta/area-bp201.jpg'};
+const D1={id:0,trilha:'Dia 1',area:'Refinaria',hora:'~20 min',titulo:'Imagem interativa: que energia está aqui?',foco:'Clique nos pontos do sistema de bombeamento e diga qual energia, qual perigo e qual controle. Atividade em grupo, comum às duas trilhas.',href:'/planta/energias.html',img:'/planta/area-bombeamento.jpg'};
 function results(){try{return JSON.parse(st.get('rc2_results','[]'))}catch(e){return[]}}
 const SFXok=()=>window.SFX;
 function items(){return [D1].concat(SAS.map(s=>Object.assign({},s,{href:'/sa?sa='+s.id,img:'/planta/thumb-sa'+s.id+'.jpg'})))}
