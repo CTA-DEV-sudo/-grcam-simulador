@@ -565,7 +565,7 @@ const SCN = (() => {
     // você (mantenedor)
     // como o boneco interage com cada ponto (touch = examina, press = aperta, turn = gira, valve = volante, pull = puxa, talk = conversa)
     R.kinds = { motor: 'touch', acopl: 'touch', bomba: 'touch', linha: 'touch', vsuc: 'valve', vrec: 'valve', manometro: 'touch', dreno: 'turn', ccm: 'press', botoeira: 'press', epi: 'press', operador: 'talk' };
-    const me = person({ suit: 0x251c5c, top: 0xf2c81e, helmet: 0x1f55c8, brand: true, glove: 0xc9ccce, mask: true, earmuff: true }); me.position.set(-1.8, 0, 2.4); me.rotation.y = 2.6; scene.add(me); R.me = me;
+    const me = person({ suit: 0x251c5c, top: 0xf2c81e, helmet: 0x1f55c8, brand: true, fem: true, glove: 0xc9ccce, mask: true, earmuff: true }); me.position.set(-1.8, 0, 2.4); me.rotation.y = 2.6; scene.add(me); R.me = me;
     // animação
     let pv = R.state.pressure, shake = 0;
     ctx.tick((dt, t) => {
@@ -681,7 +681,7 @@ const SCN = (() => {
     const pend = rbox(0.12, 0.26, 0.08, MAT.paint(0xd2a024, { wear: 0.3 }), 0.02); pend.position.set(0, -0.1, 0.05); pend.rotation.x = 1.0; op.userData.hands[1].add(pend);
     R.parts.controle = ctx.hit(op, 'controle'); R.anchors.controle = [4.8, 1.3, 2.6]; R.names.controle = 'Operador com o controle da ponte';
     R.kinds = { painel: 'press', area: 'touch', chave: 'turn', aux: 'turn', caixa: 'press', controle: 'talk' };
-    const me = person({ suit: 0x251c5c, top: 0xf2c81e, helmet: 0x1f55c8, brand: true, glove: 0xc9ccce, earmuff: true, harness: 0xd2641a }); me.position.set(-4.6, 0, 3.4); me.rotation.y = 2.4; scene.add(me); R.me = me;
+    const me = person({ suit: 0x251c5c, top: 0xf2c81e, helmet: 0x1f55c8, brand: true, fem: true, glove: 0xc9ccce, earmuff: true, harness: 0xd2641a }); me.position.set(-4.6, 0, 3.4); me.rotation.y = 2.4; scene.add(me); R.me = me;
     // animação
     let tx = 0, hy = -3.0;
     ctx.tick((dt, t) => {
@@ -783,7 +783,7 @@ const SCN = (() => {
     const ct = person({ suit: 0x5a6b2a, helmet: 0x2f6db5, vest: 0xc6e22a, glove: 0x6a6f74, earmuff: false }); ct.position.set(-2.4, 0, 3.4); ct.rotation.y = 0.3;
     R.parts.contratado = ctx.hit(ct, 'contratado'); R.anchors.contratado = [-2.4, 1.4, 3.4]; R.names.contratado = 'Mecânico da contratada';
     R.kinds = { esticador: 'touch', cabo: 'pull', rolete: 'touch', botoeira: 'press', painel: 'press', caixa: 'press', operador: 'talk', contratado: 'talk' };
-    const me = person({ suit: 0x251c5c, top: 0xf2c81e, helmet: 0x1f55c8, brand: true, glove: 0xc9ccce, earmuff: true }); me.position.set(-4.4, 0, 2.6); me.rotation.y = 2.8; scene.add(me); R.me = me;
+    const me = person({ suit: 0x251c5c, top: 0xf2c81e, helmet: 0x1f55c8, brand: true, fem: true, glove: 0xc9ccce, earmuff: true }); me.position.set(-4.4, 0, 2.6); me.rotation.y = 2.8; scene.add(me); R.me = me;
     // animação
     let sp = 1;
     ctx.tick((dt) => {

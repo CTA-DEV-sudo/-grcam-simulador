@@ -350,6 +350,7 @@ const W = (() => {
       [1.16, 1.26].forEach(y => { const b = cyl(0.198 + (y - 1.16) * 0.2, 0.198 + (y - 1.16) * 0.2, 0.04, refl, 32, { cast: false }); b.scale.set(1.045, 1, 0.665); b.position.y = y; g.add(b); });
       [-1, 1].forEach(s => { [1, -1].forEach(f => g.add(at(box(0.05, 0.36, 0.008, refl, { cast: false }), s * 0.085, 1.3, f * 0.141))); });
     }
+    const nH = g.children.length;
     if (o.harness) {
       const hm = MAT.flat(L(o.harness), { rough: 0.9, metal: 0 }), mt = MAT.steel();
       [-1, 1].forEach(s => { [1, -1].forEach(f => { const st = box(0.04, 0.4, 0.012, hm); st.position.set(s * 0.075, 1.33, f * 0.144); st.rotation.z = s * 0.2 * f; g.add(st); }); });
@@ -357,6 +358,7 @@ const W = (() => {
       const dr = torus(0.032, 0.007, mt); dr.position.set(0, 1.38, -0.152); g.add(dr); g.add(at(rbox(0.05, 0.03, 0.014, mt, 0.006), 0, 1.41, -0.15));
       const wb = cyl(0.182, 0.182, 0.045, hm, 32, { cast: false }); wb.scale.set(1.04, 1, 0.7); wb.position.y = 1.0; g.add(wb);
     }
+    g.children.slice(nH).forEach(c => c.traverse(m => { m.userData.keep3d = true; m.userData.keep = true; }));   // cinto paraquedista fica visível no personagem 3D
     if (o.mask) {
       const mm = MAT.flat(L(0x3a5a78), { rough: 0.5, metal: 0 }), cart = MAT.flat(L(0xe07a1f), { rough: 0.5, metal: 0 });
       const st = torus(0.088, 0.006, dark, Math.PI * 2, { cast: false }); st.rotation.x = Math.PI / 2; st.position.y = 1.52; g.add(st);
@@ -395,6 +397,8 @@ const W = (() => {
       sh.rotation.z = s * (0.09 + rr() * 0.04); sh.rotation.x = 0.02 + rr() * 0.08; el.rotation.x = -0.18 - rr() * 0.22; wr.rotation.z = -s * 0.08;
       g.add(sh); arms.push(sh); hands.push(wr); sh.userData.elbow = el;
     });
+    g.updateMatrixWorld(true); const q0 = (ob) => { ob.userData.q0 = ob.getWorldQuaternion(new T.Quaternion()); };   // pose de repouso das articulações (para o personagem 3D)
+    arms.forEach(a => { q0(a); q0(a.userData.elbow); }); hands.forEach(q0); legs.forEach(h => { q0(h); q0(h.userData.knee); });
     if (o.pose === 'hold') { arms[1].rotation.set(-0.35, 0, 0.12); arms[1].userData.elbow.rotation.x = -1.15; }
     if (o.pose === 'point') { arms[1].rotation.set(-1.2, 0, 0.15); arms[1].userData.elbow.rotation.x = -0.15; }
     // pescoço e cabeça
@@ -456,11 +460,14 @@ const W = (() => {
     const spine = new T.Group(); spine.position.set(0, 1.02, 0); spine.userData.dyn = true; g.add(spine); g.updateMatrixWorld(true);
     { const bb = new T.Box3(); g.children.slice().forEach(ch => { if (ch === spine || legs.includes(ch)) return; bb.setFromObject(ch); if ((bb.min.y + bb.max.y) / 2 > 1.06) spine.attach(ch); }); }
     legs.forEach(h => { bake(h.userData.knee); bake(h); }); arms.forEach(sh => { bake(sh.userData.elbow.children.find(c => c.userData.dyn) || sh); bake(sh.userData.elbow); bake(sh); }); bake(head); bake(spine); bake(g);
+    g.updateMatrixWorld(true); q0(head); q0(spine);
+    g.traverse(m => { if (m.isMesh) m.userData.proc = true; });
     g.scale.set(bw, bh, bw);
     g.userData.arms = arms; g.userData.hands = hands; g.userData.head = head; g.userData.legs = legs; g.userData.spine = spine;
     g.userData.ph = Math.random() * 6;
     g.onBeforeRender = () => { };
     PEOPLE.push(g);
+    if (window.P3D && !LOW) window.P3D.attach(g, o);
     return g;
   }
   const PEOPLE = [];
@@ -1035,6 +1042,7 @@ const W = (() => {
         m.object[m.key] = m.from + (m.to - m.from) * eased;
         if (p >= 1) motions.splice(i, 1);
       }
+      if (window.P3D) window.P3D.tick(PEOPLE);
       controls.update(); if (!paused) { if (post) { post.render(now / 1000); post.perf(dt); } else renderer.render(scene, camera); }
       const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
       labels.forEach(L => {
