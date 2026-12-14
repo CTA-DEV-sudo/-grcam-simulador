@@ -39,7 +39,11 @@ function sndLbl(){const on=!SFXok()||SFX.enabled;snd.textContent=on?'Som: ligado
 snd.onclick=()=>{if(SFXok()){SFX.set(!SFX.enabled);if(SFX.enabled)SFX.ui()}sndLbl()};
 if(SFXok()) SFX.profile='mapa';
 const sp=document.getElementById('splash');
-sp.hidden=false; setTimeout(()=>{const b=document.getElementById('enter'); if(b) b.focus()},50);
+// a abertura aparece ao abrir o simulador; quem volta de uma situação cai direto no mapa
+let back=false; try{back=sessionStorage.getItem('rc2_in')==='1'||/\/sa(\?|$)/.test(new URL(document.referrer||'x:','http://x').pathname)}catch(e){}
+try{sessionStorage.setItem('rc2_in','1')}catch(e){}
+if(back){sp.hidden=true; document.addEventListener('pointerdown',function u(){if(SFXok()){SFX.unlock();SFX.ambient()} document.removeEventListener('pointerdown',u)},{once:true})}
+else {sp.hidden=false; setTimeout(()=>{const b=document.getElementById('enter'); if(b) b.focus()},50);}
 document.getElementById('enter').onclick=()=>{if(SFXok()){SFX.unlock();SFX.start();SFX.ambient()} sp.classList.add('off'); setTimeout(()=>sp.hidden=true,600)};
 sndLbl(); draw();
 
