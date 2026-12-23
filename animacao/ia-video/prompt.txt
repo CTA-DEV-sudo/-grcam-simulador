@@ -1,0 +1,16 @@
+CONFIGURAÇÃO
+Modelo: Seedance 2.6 | Modo: referência (omni reference) | Formato: 9:16 | Duração: 8 s | Resolução: 720p
+Imagem 1: 1-mascote.png (personagem) | Imagem 2: 2-planta.png (cenário)
+
+PROMPT
+Vertical 9:16 photorealistic miniature commercial, 8 seconds, one continuous shot, eye-level camera close to the floor.
+
+Character: the small blue plush mascot from image 1. Keep its design identical: rounded light-blue felt body, coral cheeks, black eyes with lashes, straw hat with pink braided band and round rocket badge. It is tiny, about 20 cm tall.
+Setting: the industrial pump station from image 2, softly out of focus: blue pump, stainless steel pipes, concrete floor with a yellow safety line. No people.
+
+0-3 s: the mascot stands on the left, seen from the side, leaning far back and pulling with both arms on a taut red rope coming from off-screen right. Its feet slip and take small effortful steps. A gigantic golden safety padlock with a steel shackle, four times taller than the mascot, slowly slides into frame, tied with the rope.
+3-4.5 s: the padlock stops in the center. The rope suddenly slips loose and the mascot tumbles backward onto its back, feet in the air.
+4.5-6 s: it sits up, stands, dusts itself off and straightens its hat.
+6-8 s: it proudly points up at the padlock and smiles at the camera. A bright glint sparkles on the metal while the camera slowly pushes in.
+
+Realistic weight and physics, soft plush texture, contact shadows, warm cinematic light, shallow depth of field. No text, no logos, no extra characters, no extra limbs.
